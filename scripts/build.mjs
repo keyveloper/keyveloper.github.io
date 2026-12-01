@@ -3,14 +3,13 @@ import path from "node:path";
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import matter from "gray-matter";
-import MarkdownIt from "markdown-it";
+import {createMarkdownRenderer} from "../src/markdown.mjs";
 import {topics,site,postHref,topicHref,escapeHtml as e} from "../src/site.mjs";
 import {home,topicPage,articlePage,searchPage,page} from "../src/templates.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const output = path.join(root, "dist");
 const hash = (value) => createHash("sha256").update(value).digest("hex");
-const slugify = (value) => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"");
 
 async function copyChanged(from,to) {
   await fs.mkdir(to,{recursive:true});
@@ -42,34 +41,7 @@ export async function build() {
   if (slugs.size!==posts.length) throw new Error("Duplicate document slugs");
   posts.sort((a,b)=>topics.findIndex(t=>t.id===a.topic)-topics.findIndex(t=>t.id===b.topic)||Number(a.order??999)-Number(b.order??999)||a.title.localeCompare(b.title,"ko"));
 
-  const sourceIds=new Map(posts.filter(p=>p.sourceId).map(p=>[String(p.sourceId),p]));
-  const bySlug=new Map(posts.map(p=>[p.slug,p]));
-  const rewrite=(href)=>{
-    try {
-      const url=new URL(href,site.url);
-      if (["blog.naver.com","m.blog.naver.com"].includes(url.hostname)) {
-        const id=/\/jword_\/(\d+)/.exec(url.pathname)?.[1];
-        if (id && sourceIds.has(id)) return postHref(sourceIds.get(id));
-      }
-      if (["tod.is-a.dev","tod-wiki.vercel.app"].includes(url.hostname)) {
-        const slug=url.pathname.split("/").filter(Boolean).at(-1);
-        if (bySlug.has(slug)) return postHref(bySlug.get(slug))+url.hash;
-      }
-    } catch {}
-    return href;
-  };
-  const md=new MarkdownIt({html:false,linkify:true,typographer:false});
-  const linkOpen=md.renderer.rules.link_open||((tokens,idx,options,env,self)=>self.renderToken(tokens,idx,options));
-  md.renderer.rules.link_open=(tokens,idx,options,env,self)=>{
-    const token=tokens[idx],href=token.attrGet("href");
-    if (href) token.attrSet("href",rewrite(href));
-    return linkOpen(tokens,idx,options,env,self);
-  };
-  const image=md.renderer.rules.image;
-  md.renderer.rules.image=(tokens,idx,options,env,self)=>{
-    tokens[idx].attrSet("loading","lazy");tokens[idx].attrSet("decoding","async");
-    return image(tokens,idx,options,env,self);
-  };
+  const renderMarkdown = createMarkdownRenderer(posts);
   const generated=[];
   const write=async(relative,content)=>{
     const target=path.resolve(output,relative);
@@ -85,23 +57,9 @@ export async function build() {
   for(const topic of topics) await write(topicHref(topic.id).slice(1)+"index.html",topicPage(posts,topic));
   const search=[];
   for(const post of posts) {
-    const tokens=md.parse(post.body,{}),toc=[],ids=new Set();
-    for(let i=0;i<tokens.length;i++) {
-      if(tokens[i].type!=="heading_open") continue;
-      const text=tokens[i+1]?.content||"";
-      const base=slugify(text)||"heading";
-      let id=base,n=2;while(ids.has(id))id=base+"-"+n++;
-      ids.add(id);tokens[i].attrSet("id",id);
-      if(["h2","h3"].includes(tokens[i].tag))toc.push({id,text});
-    }
-    await write(postHref(post).slice(1)+"index.html",articlePage(posts,post,md.renderer.render(tokens,md.options,{}),toc));
-    const inlineText = token => {
-      if (["text", "code_inline"].includes(token.type)) return token.content;
-      if (["softbreak", "hardbreak"].includes(token.type)) return " ";
-      return (token.children || []).map(inlineText).join("");
-    };
-    const text=tokens.map(t=>t.type==="inline"?inlineText(t):["fence","code_block"].includes(t.type)?t.content:"").filter(Boolean).join(" ").replace(/\s+/g," ");
-    search.push({title:post.title,topic:topics.find(t=>t.id===post.topic).label,section:post.section,date:post.publishedAt,href:postHref(post),tags:post.tags||[],text});
+    const article = articlePage(posts, post, renderMarkdown);
+    await write(postHref(post).slice(1)+"index.html", article.html);
+    search.push({title:post.title,topic:topics.find(t=>t.id===post.topic).label,section:post.section,date:post.publishedAt,href:postHref(post),tags:post.tags||[],text:article.text});
   }
   await write("search/index.html",searchPage(posts));
   await write("search-index.json",JSON.stringify(search));

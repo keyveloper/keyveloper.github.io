@@ -37,6 +37,9 @@ if(search.length!==manifest.documents)failures.push("Search index count does not
 for(const source of manifest.sources){
   const raw=await fs.readFile(path.join(root,"content","posts",source.file));
   if(createHash("sha256").update(raw).digest("hex")!==source.sha256)failures.push(source.file+": stale output");
+  const document=await html(path.join(dist,source.href,"index.html"));
+  const slug=path.basename(source.file,".md");
+  if((document.match(/data-component="article"/g)||[]).length!==1 || !document.includes('data-document-slug="'+slug+'"'))failures.push(source.file+": shared article view not connected");
 }
 if(failures.length){console.error(JSON.stringify(failures.slice(0,30),null,2));throw new Error(`${failures.length} validation failures`);}
 console.log(`Checked ${manifest.pages.length} pages, ${references} local references and ${search.length} searchable documents.`);

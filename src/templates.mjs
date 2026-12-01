@@ -1,3 +1,4 @@
+import {Article} from "./components/Article.mjs";
 import {site, topics, postHref, topicHref, escapeHtml as e, sectionId, sectionsFor} from "./site.mjs";
 
 const list = (posts, dates = false) => `<ul class="document-list">${posts.map(p => `<li><a href="${postHref(p)}">${e(p.title)}</a>${dates ? `<time datetime="${e(p.publishedAt)}">${e(p.publishedAt.slice(0, 10).replaceAll("-", "."))}</time>` : ""}</li>`).join("")}</ul>`;
@@ -62,15 +63,12 @@ export function topicPage(posts, topic) {
   return page({title:topic.label,content,posts,topic:topic.id,path:topicHref(topic.id),toc:groups.map(([s]) => ({id:sectionId(s),text:s}))});
 }
 
-export function articlePage(posts, post, html, toc) {
-  const topic = topics.find(t => t.id === post.topic);
-  const siblings = posts.filter(p => p.topic === post.topic && p.section === post.section);
-  const index = siblings.findIndex(p => p.slug === post.slug);
-  const neighbors = [{label:"이전 글",post:siblings[index-1]},{label:"다음 글",post:siblings[index+1]}];
-  const content = `<nav class="breadcrumbs" aria-label="현재 위치"><a href="/">문서</a><span>/</span><a href="${topicHref(topic.id)}">${topic.label}</a><span>/</span><a href="${topicHref(topic.id)}#${sectionId(post.section)}">${e(post.section)}</a></nav>
-    <article><header class="article-heading"><h1 id="page-title">${e(post.title)}</h1><time datetime="${e(post.publishedAt)}">${e(post.publishedAt.slice(0,10).replaceAll("-","."))}</time></header><div class="prose">${html}</div></article>
-    <nav class="adjacent-documents" aria-label="앞뒤 문서">${neighbors.map(n => n.post ? `<a href="${postHref(n.post)}"><span>${n.label}</span><strong>${e(n.post.title)}</strong></a>` : "<span></span>").join("")}</nav>`;
-  return page({title:post.title,content,posts,topic:post.topic,post,toc,path:postHref(post),description:post.description});
+export function articlePage(posts, post, renderMarkdown) {
+  const article = Article({post, posts, renderMarkdown});
+  return {
+    html: page({title:post.title,content:article.content,posts,topic:post.topic,post,toc:article.toc,path:postHref(post),description:post.description}),
+    text: article.text,
+  };
 }
 
 export function searchPage(posts) {
