@@ -43,11 +43,15 @@ export function page({title, content, posts, topic, post, toc = [], path = "/", 
 }
 
 export function home(posts) {
-  const preferred = ["semantic-html", "rest-api-design", "big-o", "docker-basics", "aws-eks-gitops-224126305905", "personal-agi-00-introduction"];
+  const preferred = {
+    "ai-agent": "personal-agi-00-introduction", devops: "docker-basics",
+    cloud: "aws-eks-gitops-224126305905", backend: "rest-api-design",
+    frontend: "semantic-html", cs: "big-o",
+  };
   const content = `<div class="page-heading"><h1 id="page-title">문서</h1><span class="count">${posts.length}개</span></div>
-    <div class="subject-grid">${topics.map((t, i) => {
+    <div class="subject-grid">${topics.map(t => {
       const entries = posts.filter(p => p.topic === t.id);
-      const first = entries.find(p => p.slug === preferred[i]) || entries[0];
+      const first = entries.find(p => p.slug === preferred[t.id]) || entries[0];
       const selected = [first, ...entries.filter(p => p !== first)].slice(0, 3);
       return `<section class="subject" id="${t.id}"><h2><a href="${topicHref(t.id)}">${t.label}</a><span class="count">${entries.length}</span></h2>${list(selected)}<a class="all-documents" href="${topicHref(t.id)}">전체 보기</a></section>`;
     }).join("")}</div>`;

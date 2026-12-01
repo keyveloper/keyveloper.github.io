@@ -4,15 +4,16 @@ export const site = {
   repository: "https://github.com/keyveloper/keyveloper.github.io",
 };
 export const topics = [
-  { id: "frontend", label: "Frontend" },
-  { id: "backend", label: "Backend" },
-  { id: "cs", label: "Computer Science" },
+  { id: "ai-agent", label: "AI Agent" },
   { id: "devops", label: "DevOps" },
   { id: "cloud", label: "Cloud" },
-  { id: "ai-agent", label: "AI Agent" },
+  { id: "security", label: "Security" },
+  { id: "backend", label: "Backend" },
+  { id: "frontend", label: "Frontend" },
+  { id: "cs", label: "Computer Science" },
 ];
 export const topicHref = (id) => `/topics/${id}/`;
-export const postHref = (post) => `/docs/${post.topic}/${post.slug}/`;
+export const postHref = (post) => post.permalink || `/docs/${post.topic}/${post.slug}/`;
 export const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const sectionId = (name) => "section-" + String(name).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 export function sectionsFor(posts, topic) {
