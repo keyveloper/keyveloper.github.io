@@ -2,21 +2,36 @@ const field=document.querySelector("[data-site-search]");
 const query=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,200);
 if(field && location.pathname==="/search/")field.value=query;
 
-document.addEventListener("keydown",event=>{
-  if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==="k"){
-    event.preventDefault();field?.focus();field?.select();
-  }
-});
-const menu=document.querySelector(".navigation-toggle");
-menu?.addEventListener("click",()=>{
-  const open=menu.getAttribute("aria-expanded")!=="true";
-  menu.setAttribute("aria-expanded",String(open));document.body.classList.toggle("navigation-open",open);
-});
-document.addEventListener("keydown",event=>{
-  if(event.key==="Escape" && menu?.getAttribute("aria-expanded")==="true"){
-    menu.setAttribute("aria-expanded","false");document.body.classList.remove("navigation-open");menu.focus();
-  }
-});
+const layout = document.querySelector(".docs-layout");
+const menu = document.querySelector(".navigation-toggle");
+const compact = window.matchMedia("(max-width: 760px)");
+
+function setNavigationOpen(open) {
+  layout.classList.toggle("navigation-collapsed", !open);
+  menu.setAttribute("aria-expanded", String(open));
+  menu.setAttribute("aria-label", open ? "사이드바 접기" : "사이드바 펼치기");
+}
+
+if (layout && menu) {
+  setNavigationOpen(!compact.matches);
+  layout.classList.add("navigation-enabled");
+  menu.hidden = false;
+  menu.addEventListener("click", () => setNavigationOpen(menu.getAttribute("aria-expanded") !== "true"));
+  compact.addEventListener("change", () => setNavigationOpen(!compact.matches));
+
+  document.addEventListener("keydown", event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (!field) return;
+      event.preventDefault();
+      setNavigationOpen(true);
+      field.focus();
+      field.select();
+    } else if (event.key === "Escape" && compact.matches && menu.getAttribute("aria-expanded") === "true") {
+      setNavigationOpen(false);
+      menu.focus();
+    }
+  });
+}
 
 const results=document.getElementById("search-results");
 const status=document.getElementById("search-status");

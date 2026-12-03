@@ -5,6 +5,7 @@ const list = (posts, dates = false) => `<ul class="document-list">${posts.map(p 
 
 function navigation(posts, activeTopic, activePost) {
   return `<aside class="sidebar" id="site-navigation" aria-label="문서 탐색">
+    <form class="search-form" action="/search/" role="search"><label class="sr-only" for="site-search">문서 검색</label><input id="site-search" data-site-search type="search" name="q" placeholder="문서 검색" autocomplete="off" maxlength="200"><kbd aria-hidden="true">⌘ K</kbd></form>
     <nav aria-label="주제"><a class="nav-overview" href="/"${!activeTopic ? ' aria-current="page"' : ""}>전체 문서</a>
       <ul class="topic-navigation">${topics.map(t => `<li><a href="${topicHref(t.id)}"${activeTopic === t.id ? ' aria-current="page"' : ""}><span>${t.label}</span><span class="count">${posts.filter(p => p.topic === t.id).length}</span></a></li>`).join("")}</ul>
     </nav>
@@ -24,14 +25,16 @@ export function page({title, content, posts, topic, post, toc = [], path = "/", 
     <header class="site-header">
       <a class="brand" href="/" aria-label="TOD 문서 홈"><strong>TOD</strong><span>Docs</span></a>
       <div class="header-content">
-        <button class="navigation-toggle" type="button" aria-controls="site-navigation" aria-expanded="false">메뉴</button>
         <nav aria-label="상단"><a href="/">문서</a></nav>
-        <form class="search-form" action="/search/" role="search"><label class="sr-only" for="site-search">문서 검색</label><input id="site-search" data-site-search type="search" name="q" placeholder="문서 검색" autocomplete="off" maxlength="200"><kbd aria-hidden="true">⌘ K</kbd></form>
         <a class="github-link" href="${site.repository}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </header>
     <div class="docs-layout">
-      ${navigation(posts, topic, post)}
+      <div class="sidebar-frame">
+        <button class="navigation-toggle" type="button" aria-controls="site-navigation"
+          aria-expanded="true" aria-label="사이드바 접기" hidden></button>
+        ${navigation(posts, topic, post)}
+      </div>
       <main id="main-content" class="${post ? "article-main" : "overview-main"}">
         ${toc.length ? `<details class="mobile-outline"><summary>목차</summary><nav><ul>${tocLinks.map(h => `<li><a href="#${e(h.id)}">${e(h.text)}</a></li>`).join("")}</ul></nav></details>` : ""}
         ${content}
