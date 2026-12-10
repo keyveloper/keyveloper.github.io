@@ -4,7 +4,6 @@ description: "의존성 캐시, 타입 검사, 테스트, 빌드를 순서대로
 slug: "github-actions"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "CI/CD"
 order: 20
 tags: ["GitHub Actions", "CI", "Automation"]
 author: "공부기록"

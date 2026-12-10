@@ -2,8 +2,8 @@
 title: "[SQLD] 계층형 질의(Hierarchical query), start with, connect by prior, order siblings by"
 description: "[SQLD] 계층형 질의(Hierarchical query), start with, connect by prior, order siblings by — #SQLD #개발자의도구들 #SQL계층형질의 #SQLstartwith #sqlconnectby…"
 slug: "sqld-hierarchical-query-start-with-connect-by-prior-ord-223662079862"
-topic: "backend"
-tutorial: "backend-engineering"
+topic: "certification"
+tutorial: "certification"
 section: "SQLD"
 order: 1870
 tags: ["SQLD","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SQLD"
 sourceCategoryPath: ["SQLD"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/backend/sqld-hierarchical-query-start-with-connect-by-prior-ord-223662079862/"
 ---
 
 #SQLD #개발자의도구들 #SQL계층형질의 #SQLstartwith #sqlconnectby #sqloredersiblingsby

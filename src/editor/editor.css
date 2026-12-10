@@ -1,0 +1,48 @@
+[hidden] { display: none !important; }
+.editor-header { display: flex; align-items: center; gap: 24px; padding: 14px 24px; border-bottom: 2px solid var(--line-strong); }
+.editor-header h1 { margin-right: auto; font-size: 1.25rem; }
+.editor-main { max-width: 1600px; margin: 0 auto; padding: 20px 24px 32px; }
+.editor-status { min-height: 1.7em; margin-bottom: 14px; color: var(--muted); }
+.editor-status[data-error] { color: #9f2017; }
+.locked { max-width: 520px; margin: 8vh auto; border-top: 1px solid var(--line-strong); padding-top: 24px; }
+.locked h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.locked pre { background: #f6f6f6; border: 1px solid var(--line); padding: 12px 16px; }
+.workspace { display: grid; grid-template-columns: minmax(170px, 240px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.post-sidebar { min-width: 0; padding-right: 16px; border-right: 1px solid var(--line); }
+.post-sidebar label { margin-top: 14px; }
+.post-list { list-style: none; margin-top: 12px; max-height: 65vh; overflow: auto; }
+.post-list li + li { border-top: 1px solid var(--line); }
+.post-list button { display: block; width: 100%; padding: 8px; border: 0; text-align: left; overflow-wrap: anywhere; }
+.post-list button:hover, .post-list button[aria-current="true"] { background: #f0f0f0; }
+.post-list small { display: block; color: var(--muted); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.editor-main label { display: block; font-weight: 600; margin-bottom: 5px; }
+.editor-main input:not([type="checkbox"]), .editor-main select, .editor-main textarea {
+  display: block; width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); background: var(--paper); color: var(--ink); font: inherit;
+}
+.categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+.writing-area { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-top: 18px; }
+.writing-pane { min-width: 0; display: grid; grid-template-rows: 38px 1fr; }
+.writing-pane textarea {
+  min-height: 23rem; resize: vertical; line-height: 1.55; tab-size: 2; font-family: Consolas, "Courier New", monospace;
+}
+.preview-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.editor-preview { overflow: auto; height: 26rem; min-height: 23rem; padding: 14px; border: 1px solid var(--line); overflow-wrap: anywhere; resize: vertical; }
+.editor-preview:empty::before { content: "갱신을 눌러 Markdown을 확인하세요."; color: var(--muted); }
+.editor-preview .breadcrumbs, .editor-preview .adjacent-documents { display: none; }
+.editor-preview .article-heading { margin-bottom: 16px; }
+.form-footer { display: flex; align-items: center; gap: 14px; margin-top: 15px; }
+.form-footer .draft-label { display: inline-flex; align-items: center; gap: 5px; margin: 0 auto 0 0; }
+.form-footer a { text-decoration: underline; }
+.button { font-size: .9rem; padding: 6px 12px; min-height: 32px; border: 1px solid var(--line-strong); }
+.button.primary { color: white; background: var(--ink); border-color: var(--ink); }
+.button:disabled, fieldset:disabled .button { opacity: .55; cursor: default; }
+@media (max-width: 1000px) {
+  .writing-area { grid-template-columns: 1fr; }
+}
+@media (max-width: 650px) {
+  .editor-main, .editor-header { padding-left: 14px; padding-right: 14px; }
+  .workspace { grid-template-columns: 1fr; gap: 16px; }
+  .post-sidebar { border-right: 0; padding-right: 0; }
+  .post-list { max-height: 12rem; }
+}

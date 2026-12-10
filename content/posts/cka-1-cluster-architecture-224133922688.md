@@ -2,8 +2,8 @@
 title: "[CKA] 1. Cluster Architecture"
 description: "[CKA] 1. Cluster Architecture — #CKA #쿠버네티스 #개발자의도구들 #ClusterArchitecture #쿠버네티스클러스터 kubernetes의 목적 애..."
 slug: "cka-1-cluster-architecture-224133922688"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "Kubernetes CKA"
 order: 80
 tags: ["Cloud","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "Cloud"
 sourceCategoryPath: ["Cloud"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/cka-1-cluster-architecture-224133922688/"
 ---
 
 #CKA #쿠버네티스 #개발자의도구들 #ClusterArchitecture #쿠버네티스클러스터

@@ -2,8 +2,8 @@
 title: "AWS SAM + CodePipeline"
 description: "AWS SAM + CodePipeline — #개발자의도구들 #AWSSAM #AWSCodePipeline 공부하다보니 서비스들이 너무 헷갈리고 그림으로 ..."
 slug: "aws-sam-codepipeline-223985055603"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 670
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-sam-codepipeline-223985055603/"
 ---
 
 #개발자의도구들 #AWSSAM #AWSCodePipeline

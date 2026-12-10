@@ -2,8 +2,8 @@
 title: "[SQLD] 순위함수 RANK(), DENSE_RANK(), ROW_NUMBER, LAG/LEAD, OVER PARTITION BY"
 description: "[SQLD] 순위함수 RANK(), DENSE_RANK(), ROW_NUMBER, LAG/LEAD, OVER PARTITION BY — #SQLD #개발자의도구들 #SQLRANK #SQLDENSE_RANK #SQLROW_NUMBER #S..."
 slug: "sqld-rank-dense-rank-row-number-lag-lead-over-partition-223663371787"
-topic: "backend"
-tutorial: "backend-engineering"
+topic: "certification"
+tutorial: "certification"
 section: "SQLD"
 order: 1840
 tags: ["SQLD","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SQLD"
 sourceCategoryPath: ["SQLD"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/backend/sqld-rank-dense-rank-row-number-lag-lead-over-partition-223663371787/"
 ---
 
 #SQLD #개발자의도구들 #SQLRANK #SQLDENSE\_RANK #SQLROW\_NUMBER #SQLLAG #SQL순위함수

@@ -1,6 +1,6 @@
 {
   "name": "tod-docs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,11 +10,15 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
     "preview": "node scripts/serve.mjs",
+    "editor": "node scripts/open-editor.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --test tests/article.test.mjs"
+    "test": "node --test tests/article.test.mjs tests/editor.test.mjs tests/naver-sync.test.mjs",
+    "sync:naver": "node scripts/naver-sync.mjs"
   },
   "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
     "gray-matter": "4.0.3",
+    "highlight.js": "11.12.0",
     "markdown-it": "15.0.3"
   }
 }

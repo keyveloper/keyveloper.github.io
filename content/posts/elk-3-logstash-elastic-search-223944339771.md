@@ -4,7 +4,6 @@ description: "[ELK] 3. Logstash와 Elastic Search 연동하기 — #개발자의
 slug: "elk-3-logstash-elastic-search-223944339771"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "ELK"
 order: 880
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

@@ -2,8 +2,8 @@
 title: "[CKA] 1.3 kube Controller Manager 기본"
 description: "[CKA] 1.3 kube Controller Manager 기본 — #개발자의도구들 #kube-controller #cka #쿠버네티스 Controller 컨트롤러란 무엇인가? 쿠버네티스에서 컨..."
 slug: "cka-1-3-kube-controller-manager-224135466861"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "Kubernetes CKA"
 order: 40
 tags: ["Cloud","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "Cloud"
 sourceCategoryPath: ["Cloud"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/cka-1-3-kube-controller-manager-224135466861/"
 ---
 
 #개발자의도구들 #kube-controller #cka #쿠버네티스

@@ -2,8 +2,8 @@
 title: "[SAA-C03] Accelerator"
 description: "[SAA-C03] Accelerator — #개발자의도구들 #AWS3transferAccelerator #AWSGlobalAccelerator * AWS SAA 도전기 목록:..."
 slug: "saa-c03-accelerator-224066953860"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS SAA-C03"
 order: 350
 tags: ["SAA-C03","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SAA-C03"
 sourceCategoryPath: ["SAA-C03"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/saa-c03-accelerator-224066953860/"
 ---
 
 #개발자의도구들 #AWS3transferAccelerator #AWSGlobalAccelerator

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markdown 편집기 · TOD</title>
+  <link rel="stylesheet" href="/assets/base.css">
+  <link rel="stylesheet" href="/assets/code-themes/github-dark.css">
+  <link rel="stylesheet" href="/editor/editor.css">
+  <script type="module" src="/editor/editor.js"></script>
+</head>
+<body>
+  <header class="editor-header">
+    <a href="/">← Home</a>
+    <h1>Markdown 편집기</h1>
+    <button type="button" id="logout" class="button" hidden>잠그기</button>
+  </header>
+  <main class="editor-main">
+    <p id="editor-status" class="editor-status" role="status" aria-live="polite"></p>
+    <section id="locked" class="locked" hidden aria-labelledby="locked-title">
+      <h2 id="locked-title">관리자 인증</h2>
+      <p>블로그 프로젝트 폴더의 Windows 터미널에서 아래 명령을 실행하면 일회용 링크로 편집기가 열립니다.</p>
+      <pre>npm run editor</pre>
+    </section>
+    <div id="workspace" class="workspace" hidden>
+      <aside class="post-sidebar" aria-label="편집할 글">
+        <button type="button" id="new-post" class="button primary">새 글</button>
+        <label for="post-search">글 찾기</label>
+        <input type="search" id="post-search" placeholder="제목 또는 카테고리">
+        <ol id="post-list" class="post-list"></ol>
+      </aside>
+      <form id="post-form" class="post-form">
+        <fieldset id="fields">
+          <label for="post-title">제목</label>
+          <input type="text" id="post-title" maxlength="240" required>
+          <div class="categories">
+            <div>
+              <label for="topic">대분류</label>
+              <select id="topic" required></select>
+            </div>
+            <div>
+              <label for="section">하위 카테고리</label>
+              <select id="section"></select>
+            </div>
+          </div>
+          <div class="writing-area">
+            <div class="writing-pane">
+              <label for="markdown">Markdown 본문</label>
+              <textarea id="markdown" rows="18" spellcheck="false"></textarea>
+            </div>
+            <div class="writing-pane">
+              <div class="preview-header">
+                <h2>미리보기</h2>
+                <button type="button" id="preview-button" class="button">갱신</button>
+              </div>
+              <div id="preview" class="editor-preview"></div>
+            </div>
+          </div>
+          <div class="form-footer">
+            <label class="draft-label"><input id="draft" type="checkbox"> 초안</label>
+            <a id="open-post" href="/" target="_blank" rel="noopener noreferrer" hidden>로컬 글 열기 ↗</a>
+            <button type="submit" class="button primary">저장</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

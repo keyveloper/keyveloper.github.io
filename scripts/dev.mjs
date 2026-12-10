@@ -3,7 +3,7 @@ import path from "node:path";
 import {build,root} from "./build.mjs";
 import {serve} from "./serve.mjs";
 await build();
-serve();
+await serve();
 let timer,running=false,pending=false;
 async function rebuild(){
   if(running){pending=true;return;}

@@ -2,9 +2,9 @@
 title: "SQL WHERE, HAVING 총정리 (연산자와 그룹함수)"
 description: "SQL WHERE, HAVING 총정리 (연산자와 그룹함수) — #정보처리기사 #SQL #SQLHAVING #SQLWHERE #SQL연산자 #SQL그룹함수 24년도 1회..."
 slug: "sql-where-having-223362894542"
-topic: "cs"
-tutorial: "computer-science-foundations"
-section: "정보처리기사 필기"
+topic: "certification"
+tutorial: "certification"
+section: "정보처리기사"
 order: 2810
 tags: ["정보처리기사 필기","Naver Blog"]
 author: "공부기록"
@@ -18,6 +18,7 @@ sourceCategory: "정보처리기사 필기"
 sourceCategoryPath: ["정보처리기사 필기"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cs/sql-where-having-223362894542/"
 ---
 
 #정보처리기사 #SQL #SQLHAVING #SQLWHERE #SQL연산자 #SQL그룹함수

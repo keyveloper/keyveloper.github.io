@@ -2,8 +2,8 @@
 title: "AWS DVA-C02 #18 CloudWatch Custom Metrics"
 description: "AWS DVA-C02 #18 CloudWatch Custom Metrics — #개발자의도구들 #AWS시험 #AWSCloudWatch #AWSCustomMetrics 참고: ExamPotic Disscussio..."
 slug: "aws-dva-c02-18-cloudwatch-custom-metrics-223969756315"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 770
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-dva-c02-18-cloudwatch-custom-metrics-223969756315/"
 ---
 
 #개발자의도구들 #AWS시험 #AWSCloudWatch #AWSCustomMetrics

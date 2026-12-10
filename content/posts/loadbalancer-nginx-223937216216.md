@@ -4,7 +4,6 @@ description: "로드 밸런서(LoadBalancer)와 NginX — #개발자의도구들
 slug: "loadbalancer-nginx-223937216216"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "Web Server"
 order: 960
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

@@ -2,8 +2,8 @@
 title: "[CKA] 1.4 kube-Scheduler 기본"
 description: "[CKA] 1.4 kube-Scheduler 기본 — #개발자의도구들 #kube-scheduler #cka #쿠버네티스 #쿠버네티스스케줄러 kube-Scheduler Kube-Schedule..."
 slug: "cka-1-4-kube-scheduler-224135498951"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "Kubernetes CKA"
 order: 20
 tags: ["공지사항","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "공지사항"
 sourceCategoryPath: ["공지사항"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/cka-1-4-kube-scheduler-224135498951/"
 ---
 
 #개발자의도구들 #kube-scheduler #cka #쿠버네티스 #쿠버네티스스케줄러

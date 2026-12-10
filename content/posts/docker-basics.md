@@ -4,7 +4,6 @@ description: "이미지 레이어와 컨테이너 실행 모델을 이해하고 
 slug: "docker-basics"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "Container"
 order: 10
 tags: ["Docker", "Container", "Image"]
 author: "공부기록"

@@ -2,8 +2,8 @@
 title: "AWS DVA-C02 #14 S3 lambda Trigger"
 description: "AWS DVA-C02 #14 S3 lambda Trigger — #개발자의도구들 #AWS시험 #AWSDVAC02 #DVAc02문제 #DVAc02덤프 참고: ExamPotic Dissc..."
 slug: "aws-dva-c02-14-s3-lambda-trigger-223969702530"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 790
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-dva-c02-14-s3-lambda-trigger-223969702530/"
 ---
 
 #개발자의도구들 #AWS시험 #AWSDVAC02 #DVAc02문제 #DVAc02덤프

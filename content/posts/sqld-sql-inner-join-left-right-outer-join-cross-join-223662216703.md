@@ -2,8 +2,8 @@
 title: "[SQLD] SQL조인 INNER JOIN, LEFT & RIGHT OUTER JOIN, CROSS JOIN"
 description: "[SQLD] SQL조인 INNER JOIN, LEFT & RIGHT OUTER JOIN, CROSS JOIN — #SQLD #개발자의도구들 #SQLINNERJOIN #SQLJOIN #SQLLEFTOUTERJOI..."
 slug: "sqld-sql-inner-join-left-right-outer-join-cross-join-223662216703"
-topic: "backend"
-tutorial: "backend-engineering"
+topic: "certification"
+tutorial: "certification"
 section: "SQLD"
 order: 1860
 tags: ["SQLD","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SQLD"
 sourceCategoryPath: ["SQLD"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/backend/sqld-sql-inner-join-left-right-outer-join-cross-join-223662216703/"
 ---
 
 #SQLD #개발자의도구들 #SQLINNERJOIN #SQLJOIN #SQLLEFTOUTERJOIN #SQLRIGHTOUTHERJOIN #SQLCROSSJOIN #SQL조인

@@ -1,0 +1,68 @@
+name: Sync Naver Blog
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Import and publish new articles"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: naver-blog-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'keyveloper/keyveloper.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check the feed
+        id: import
+        env:
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+        run: |
+          if [[ "$PUBLISH" == "true" ]]; then
+            npm run sync:naver -- --apply
+          else
+            npm run sync:naver
+          fi
+      - name: Validate and push new articles
+        if: steps.import.outputs.posts != '0'
+        run: |
+          npm test
+          npm run build
+          npm run check
+          git add -- content/posts public/images/naver
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Sync public Naver blog posts'
+          git push origin HEAD:refs/heads/main
+      - name: Start Pages deployment
+        if: ${{ always() && !cancelled() && (github.event_name == 'schedule' || inputs.publish) && steps.import.outcome != 'skipped' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Recover when a previous run pushed its commit but could not dispatch Pages.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ $(git rev-parse HEAD) != "$head" || $(git log -1 --format=%s) != 'Sync public Naver blog posts' ]]; then
+            exit 0
+          fi
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow pages.yml --commit "$head" \
+            --json status,conclusion,event --jq '[.[] | select(.event != "pull_request" and (.status != "completed" or .conclusion == "success"))] | length')
+          if [[ "$runs" == "0" ]]; then
+            gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi

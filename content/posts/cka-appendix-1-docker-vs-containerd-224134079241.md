@@ -2,8 +2,8 @@
 title: "[CKA] Appendix 1. Docker vs ContainerD"
 description: "[CKA] Appendix 1. Docker vs ContainerD — #Docker #ContainerD #개발자의도구들 Docker와 쿠버네티스 Docker 컨테이너 시장을 장악하다. 컨테이..."
 slug: "cka-appendix-1-docker-vs-containerd-224134079241"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "Kubernetes CKA"
 order: 70
 tags: ["Cloud","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "Cloud"
 sourceCategoryPath: ["Cloud"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/cka-appendix-1-docker-vs-containerd-224134079241/"
 ---
 
 #Docker #ContainerD #개발자의도구들

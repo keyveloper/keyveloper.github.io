@@ -10,7 +10,7 @@ tags: ["AI Agent", "Personal AGI", "Gbrain", "Hermes", "Markdown", "Knowledge Ma
 author: "공부기록"
 publishedAt: "2026-08-31T09:00:00+09:00"
 updatedAt: "2026-08-31T09:00:00+09:00"
-draft: false
+draft: true
 ---
 
 ## 이 도전을 시작하는 이유
