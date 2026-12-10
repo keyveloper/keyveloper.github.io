@@ -2,8 +2,8 @@
 title: "AWS DynamoDB GSI와 LSI"
 description: "AWS DynamoDB GSI와 LSI — #개발자의도구들 #AWSDynamoDB #다이나모DB #DynamoDBGSI #DynamoDBLSI 참고: ExamP..."
 slug: "aws-dynamodb-gsi-lsi-223988225855"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 640
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-dynamodb-gsi-lsi-223988225855/"
 ---
 
 #개발자의도구들 #AWSDynamoDB #다이나모DB #DynamoDBGSI #DynamoDBLSI

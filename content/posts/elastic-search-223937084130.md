@@ -4,7 +4,6 @@ description: "Elastic Search 깊게 보기 — #개발자의도구들 #ElasticSe
 slug: "elastic-search-223937084130"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "ELK"
 order: 980
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

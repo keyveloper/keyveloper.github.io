@@ -4,7 +4,6 @@ description: "서버 성능분석을 위한 모니터링 스택(Spring Boot Actu
 slug: "spring-boot-actuator-prometheus-grafana-223937117853"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "Monitoring"
 order: 970
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

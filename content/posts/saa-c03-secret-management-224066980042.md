@@ -2,8 +2,8 @@
 title: "[SAA-C03] Secret Management"
 description: "[SAA-C03] Secret Management — #개발자의도구들 #AWSSecret #AWSSecretmanager #AWSSystemManagerParameterstore #AWSK..."
 slug: "saa-c03-secret-management-224066980042"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS SAA-C03"
 order: 300
 tags: ["SAA-C03","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SAA-C03"
 sourceCategoryPath: ["SAA-C03"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/saa-c03-secret-management-224066980042/"
 ---
 
 #개발자의도구들 #AWSSecret #AWSSecretmanager #AWSSystemManagerParameterstore #AWSKMS

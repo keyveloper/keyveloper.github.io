@@ -2,8 +2,8 @@
 title: "AWS DVA-C02 #4 StepFunctions 기본 정리"
 description: "AWS DVA-C02 #4 StepFunctions 기본 정리 — #개발자의도구들 #AWS시험 #AWSDVA-C02 #DVA-c02문제 #DVA-c02덤프 참고: ExamPotic Di..."
 slug: "aws-dva-c02-4-stepfunctions-223969396921"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 820
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-dva-c02-4-stepfunctions-223969396921/"
 ---
 
 #개발자의도구들 #AWS시험 #AWSDVA-C02 #DVA-c02문제 #DVA-c02덤프

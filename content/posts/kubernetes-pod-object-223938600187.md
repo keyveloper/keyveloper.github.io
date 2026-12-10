@@ -4,7 +4,6 @@ description: "Kubernetes Pod & Object — #개발자의도구들 #쿠버네티�
 slug: "kubernetes-pod-object-223938600187"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "Kubernetes"
 order: 920
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

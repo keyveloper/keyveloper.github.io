@@ -2,8 +2,8 @@
 title: "AWS Secret Manager vs Parameter Store"
 description: "AWS Secret Manager vs Parameter Store — #개발자의도구들 #AWSSecretManager #AWSParameterStore DVA-C02에서 자주나오는 두 서비스 ..."
 slug: "aws-secret-manager-vs-parameter-store-223969627300"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 800
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-secret-manager-vs-parameter-store-223969627300/"
 ---
 
 #개발자의도구들 #AWSSecretManager #AWSParameterStore

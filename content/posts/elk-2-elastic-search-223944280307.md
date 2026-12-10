@@ -4,7 +4,6 @@ description: "[ELK] 2. Elastic Search 설정 및 실행 — #개발자의도구�
 slug: "elk-2-elastic-search-223944280307"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "ELK"
 order: 900
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

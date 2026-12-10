@@ -2,8 +2,8 @@
 title: "[SAA-C03] Access Layer (SSH)"
 description: "[SAA-C03] Access Layer (SSH) — #개발자의도구들 #AWSSSH #AWSSessionManager #AWSEC2InstanceConnect #SSHBastion..."
 slug: "saa-c03-access-layer-ssh-224067069643"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS SAA-C03"
 order: 320
 tags: ["SAA-C03","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SAA-C03"
 sourceCategoryPath: ["SAA-C03"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/saa-c03-access-layer-ssh-224067069643/"
 ---
 
 #개발자의도구들 #AWSSSH #AWSSessionManager #AWSEC2InstanceConnect #SSHBastionHost #RunCommand #AWSSSM

@@ -33,6 +33,66 @@ if (layout && menu) {
   });
 }
 
+const codeThemeButtons = [...document.querySelectorAll("[data-code-theme-option]")];
+const codeThemeStyle = document.querySelector("[data-code-theme-style]");
+const codeThemeKey = "tod-code-theme";
+
+if (codeThemeButtons.length && codeThemeStyle) {
+  const availableThemes = new Set(codeThemeButtons.map(button => button.dataset.codeThemeOption));
+  const setTheme = theme => {
+    if (!availableThemes.has(theme)) return;
+    document.documentElement.dataset.codeTheme = theme;
+    const href = "/assets/code-themes/" + theme + ".css";
+    if (codeThemeStyle.getAttribute("href") !== href) codeThemeStyle.setAttribute("href", href);
+    for (const button of codeThemeButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.codeThemeOption === theme));
+    }
+  };
+  try { setTheme(localStorage.getItem(codeThemeKey)); } catch {}
+  for (const group of document.querySelectorAll("[data-code-theme-buttons]")) group.hidden = false;
+  for (const button of codeThemeButtons) {
+    button.addEventListener("click", () => {
+      const theme = button.dataset.codeThemeOption;
+      setTheme(theme);
+      try { localStorage.setItem(codeThemeKey, theme); } catch {}
+    });
+  }
+}
+
+for (const button of document.querySelectorAll("[data-code-copy]")) {
+  const block = button.closest(".code-block");
+  const code = block.querySelector("pre code");
+  const feedback = block.querySelector("[data-code-copy-status]");
+  let reset;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.dataset.copyState = "copied";
+      feedback.textContent = "복사됨";
+    } catch {
+      delete button.dataset.copyState;
+      feedback.textContent = "복사 실패";
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => {
+      delete button.dataset.copyState;
+      feedback.textContent = "";
+    }, 2000);
+  });
+}
+
+if (location.hostname === "127.0.0.1") {
+  const header = document.querySelector(".header-content");
+  if (header) {
+    const editor = document.createElement("a");
+    editor.className = "github-link";
+    editor.href = "/editor/";
+    editor.textContent = "편집기";
+    header.querySelector(".github-link")?.before(editor);
+  }
+}
+
 const results=document.getElementById("search-results");
 const status=document.getElementById("search-status");
 const normalize=value=>String(value).normalize("NFKC").toLocaleLowerCase();
@@ -45,11 +105,11 @@ async function search(){
     const index=await response.json(),terms=normalize(query).split(/\s+/).filter(Boolean);
     const matches=index.map(post=>{
       const title=normalize(post.title),tags=normalize(post.tags.join(" ")),body=normalize(post.text);
-      const haystack=title+" "+tags+" "+body+" "+normalize(post.topic+" "+post.section);
+      const haystack=title+" "+tags+" "+body+" "+normalize([post.topic,post.section].join(" "));
       if(!terms.every(term=>haystack.includes(term)))return null;
       const score=terms.reduce((sum,term)=>sum+(title.includes(term)?30:0)+(tags.includes(term)?10:0)+(body.includes(term)?1:0),0);
       return {post,score};
-    }).filter(Boolean).sort((a,b)=>b.score-a.score||b.post.date.localeCompare(a.post.date));
+    }).filter(Boolean).sort((a,b)=>Date.parse(b.post.date)-Date.parse(a.post.date)||b.score-a.score||a.post.title.localeCompare(b.post.title,"ko"));
     status.textContent=matches.length ? query+" · "+matches.length+"개" : "검색 결과가 없습니다.";
     const fragment=document.createDocumentFragment();
     for(const {post} of matches){
@@ -57,7 +117,7 @@ async function search(){
       link.href=post.href;title.textContent=post.title;
       const offset=Math.max(0,normalize(post.text).indexOf(terms[0])-50);
       excerpt.textContent=(offset?"…":"")+post.text.slice(offset,offset+170)+(post.text.length>offset+170?"…":"");
-      context.className="result-context";context.textContent=post.topic+" / "+post.section;
+      context.className="result-context";context.textContent=post.section ? post.topic+" / "+post.section : post.topic;
       link.append(title,excerpt,context);item.append(link);fragment.append(item);
     }
     results.replaceChildren(fragment);

@@ -2,8 +2,8 @@
 title: "[SAA-C03] Private Subnet - Internet"
 description: "[SAA-C03] Private Subnet - Internet — #개발자의도구들 #AWSVPC #AWS네트워크 * AWS SAA 도전기 목록: https://blog.naver.com/jw..."
 slug: "saa-c03-private-subnet-internet-224067447205"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS SAA-C03"
 order: 260
 tags: ["SAA-C03","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SAA-C03"
 sourceCategoryPath: ["SAA-C03"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/saa-c03-private-subnet-internet-224067447205/"
 ---
 
 #개발자의도구들 #AWSVPC #AWS네트워크

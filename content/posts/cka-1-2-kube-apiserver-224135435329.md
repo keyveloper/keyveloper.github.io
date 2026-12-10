@@ -2,8 +2,8 @@
 title: "[CKA] 1.2 kube-apiserver 기본"
 description: "[CKA] 1.2 kube-apiserver 기본 — #개발자의도구들 #kube-apiserver #cka #쿠버네티스마스터노드 Kube-apiserver Kube-apiserver란? 쿠버네..."
 slug: "cka-1-2-kube-apiserver-224135435329"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "Kubernetes CKA"
 order: 50
 tags: ["Cloud","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "Cloud"
 sourceCategoryPath: ["Cloud"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/cka-1-2-kube-apiserver-224135435329/"
 ---
 
 #개발자의도구들 #kube-apiserver #cka #쿠버네티스마스터노드

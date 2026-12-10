@@ -4,7 +4,6 @@ description: "Jenkins 3. 컨테이너 배포(OCI, Dockerhub) — #개발자의�
 slug: "jenkins-3-oci-dockerhub-224000548491"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "CI/CD"
 order: 590
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

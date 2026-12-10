@@ -2,8 +2,8 @@
 title: "[SAA-C03] Instance Profile"
 description: "[SAA-C03] Instance Profile — #개발자의도구들 #awsinstanceprofile #인스턴스프로필 * AWS SAA 도전기 목록: https://blog.naver...."
 slug: "saa-c03-instance-profile-224066817122"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS SAA-C03"
 order: 330
 tags: ["SAA-C03","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SAA-C03"
 sourceCategoryPath: ["SAA-C03"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/saa-c03-instance-profile-224066817122/"
 ---
 
 #개발자의도구들 #awsinstanceprofile #인스턴스프로필

@@ -2,8 +2,8 @@
 title: "AWS DVA-C02 #3 Cognito + S3 Presigned URL"
 description: "AWS DVA-C02 #3 Cognito + S3 Presigned URL — #개발자의도구들 #AWS시험 #AWSDVA-C02 #DVA-c02문제 #DVA-c02덤프 참고: ExamPotic Di..."
 slug: "aws-dva-c02-3-cognito-s3-presigned-url-223969354714"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 830
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-dva-c02-3-cognito-s3-presigned-url-223969354714/"
 ---
 
 #개발자의도구들 #AWS시험 #AWSDVA-C02 #DVA-c02문제 #DVA-c02덤프

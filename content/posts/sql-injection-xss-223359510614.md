@@ -2,9 +2,9 @@
 title: "SQL injection, XSS란?"
 description: "SQL injection, XSS란? — #SQLinjection #XSS #정보처리기사 24년도 1회차 정보처리기사 필기 시험대비 공부를 진행하였습니다..."
 slug: "sql-injection-xss-223359510614"
-topic: "cs"
-tutorial: "computer-science-foundations"
-section: "정보처리기사 필기"
+topic: "certification"
+tutorial: "certification"
+section: "정보처리기사"
 order: 2910
 tags: ["정보처리기사 필기","Naver Blog"]
 author: "공부기록"
@@ -18,6 +18,7 @@ sourceCategory: "정보처리기사 필기"
 sourceCategoryPath: ["정보처리기사 필기"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cs/sql-injection-xss-223359510614/"
 ---
 
 #SQLinjection #XSS #정보처리기사

@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {Article} from "../src/components/Article.mjs";
 import {createMarkdownRenderer} from "../src/markdown.mjs";
+import {certificationSection, topics} from "../src/site.mjs";
+import {home, topicPage} from "../src/templates.mjs";
 
 test("Markdown renders tables, code and images through the shared article", () => {
   const post = {
@@ -12,12 +14,33 @@ test("Markdown renders tables, code and images through the shared article", () =
   const article = Article({post, posts: [post]});
   assert.match(article.content, /<h1 id="page-title">API &lt;설계&gt; &quot;예제&quot;<\/h1>/);
   assert.match(article.content, /data-document-slug="api-example"/);
+  assert.doesNotMatch(article.content, /class="article-source-link"/);
   assert.match(article.content, /<table>/);
-  assert.match(article.content, /class="language-vue"/);
-  assert.match(article.content, /&lt;h1&gt;{{ title }}&lt;\/h1&gt;/);
+  assert.match(article.content, /class="hljs language-vue"/);
+  assert.ok(!article.content.includes("<h1>{{ title }}</h1>"));
+  assert.ok(article.text.includes("<h1>{{ title }}</h1>"));
   assert.match(article.content, /src="\/images\/example.png"/);
   assert.match(article.content, /loading="lazy"/);
   assert.deepEqual(article.toc, [{id: "요청", text: "요청"}]);
+});
+
+test("code blocks highlight supported languages, escape plain text, and expose code tools", () => {
+  const fence = String.fromCharCode(96).repeat(3);
+  const body = [fence + "yaml", "name: verify", "enabled: true", fence, "", fence + "unknown", "<example> & x", fence].join("\n");
+  const rendered = createMarkdownRenderer()(body);
+  assert.equal(rendered.hasCodeBlocks,true);
+  assert.equal((rendered.html.match(/data-code-copy /g)||[]).length,2);
+  assert.ok(rendered.html.includes('<span class="hljs-attr">name:</span>'));
+  assert.match(rendered.html, /&lt;example&gt; &amp; x/);
+  assert.doesNotMatch(rendered.html, /<example>/);
+  const post = {title:"예제", slug:"code-example", topic:"devops", section:"CI", publishedAt:"2026-08-28T10:10:00+09:00", body};
+  const article = Article({post,posts:[post]});
+  assert.equal(article.hasCodeBlocks,true);
+  assert.equal((article.content.match(/data-code-theme-buttons/g)||[]).length,2);
+  for (const theme of ["github-dark","dracula","solarized-light"]) {
+    assert.equal(article.content.split('data-code-theme-option="' + theme + '"').length - 1,2);
+  }
+  assert.doesNotMatch(Article({post:{...post,body:"본문만 있는 글"}}).content, /data-code-theme-option/);
 });
 
 test("headings have unique anchors and search text excludes Markdown syntax", () => {
@@ -43,6 +66,20 @@ test("links to migrated articles resolve to the shared document route", () => {
   assert.equal(decodeURIComponent(links[1].hash),"#개요");
 });
 
+test("the article source stays on Naver while related migrated links resolve internally", () => {
+  const sourceUrl = "https://blog.naver.com/jword_/123";
+  const post = {
+    title: "이전한 글", slug: "original", topic: "backend", section: "Node.js",
+    publishedAt: "2026-08-28T09:20:00+09:00", sourceId: "123", sourceUrl,
+    body: "[다른 글](https://blog.naver.com/jword_/456)\n\n[네이버 원문 보기](<https://blog.naver.com/jword_/123>)",
+  };
+  const related = {...post, slug: "related", sourceId: "456"};
+  const article = Article({post, posts: [post, related]});
+  assert.match(article.content, /<div class="article-meta"><time[^>]*>[^<]*<\/time>\s*<a class="article-source-link" href="https:\/\/blog\.naver\.com\/jword_\/123">네이버 원문 보기<\/a>/);
+  assert.equal(article.content.split("네이버 원문 보기").length - 1, 1);
+  assert.ok(article.content.includes('href="/docs/backend/related/">다른 글</a>'));
+});
+
 test("all article instances use the same view with the correct adjacent documents", () => {
   const base = {topic:"backend",section:"Spring",publishedAt:"2026-08-28T09:20:00+09:00",body:"## 본문\n\n내용"};
   const posts = [{...base,slug:"first",title:"첫 글"},{...base,slug:"second",title:"다음 글"}];
@@ -53,4 +90,93 @@ test("all article instances use the same view with the correct adjacent document
   assert.match(second.content, /이전 글<\/span><strong>첫 글/);
   assert.match(first.content, /data-component="article"/);
   assert.match(second.content, /data-component="article"/);
+});
+
+test("legacy Naver posts preserve intended emphasis and render empty list parents once", () => {
+  const post = {
+    title:"파이프라인", slug:"pipeline", topic:"devops", section:"배포",
+    publishedAt:"2026-08-28T10:10:00+09:00", sourcePlatform:"naver-blog",
+    body:[
+      "**배포 파이프라인 **",
+      "",
+      "-",
+      "  - 매니페스트 적용",
+      "",
+      "- 실제 상위 항목",
+      "  - 하위 항목",
+      "",
+      "문자 그대로 " + String.fromCharCode(96) + "** 예제 **" + String.fromCharCode(96),
+      "",
+      "\\*\\* 보여 줄 별표 \\*\\*",
+    ].join("\n"),
+  };
+  const output = Article({post,posts:[post]});
+  assert.match(output.content, /<strong>배포 파이프라인<\/strong>/);
+  assert.match(output.content, /<li>\s*(?:<p>)?매니페스트 적용/);
+  assert.doesNotMatch(output.content, /<li>\s*<ul>\s*<li>\s*(?:<p>)?매니페스트 적용/);
+  assert.match(output.content, /실제 상위 항목[\s\S]*?<ul>\s*<li>\s*(?:<p>)?하위 항목/);
+  assert.match(output.content, /<code>\*\* 예제 \*\*<\/code>/);
+  assert.match(output.content, /\*\* 보여 줄 별표 \*\*/);
+});
+
+test("Naver quotations supply H2 entries while leaving the remaining paragraphs intact", () => {
+  const render = createMarkdownRenderer();
+  const body = "> 아키텍처\n>\n> 보충 설명\n\n> > **배포 계획**";
+  const imported = render(body, {naverImported:true});
+  assert.deepEqual(imported.toc, [{id:"아키텍처",text:"아키텍처"},{id:"배포-계획",text:"배포 계획"}]);
+  assert.match(imported.html, /<h2 id="아키텍처">아키텍처<\/h2>/);
+  assert.match(imported.html, /<p>보충 설명<\/p>/);
+  assert.doesNotMatch(imported.html, /<blockquote>/);
+  assert.match(render("> 직접 작성한 인용문").html, /<blockquote>/);
+});
+
+test("the overview and topic lists prioritize publication time over manual ordering", () => {
+  const base = {topic:"security",section:"Security"};
+  const posts = [
+    {...base,slug:"older",title:"가장 오래된 글",publishedAt:"2026-01-05T10:45:00Z",order:1},
+    {...base,slug:"latest",title:"가장 최근 글",publishedAt:"2026-01-05T20:10:00+09:00",order:100},
+    {...base,slug:"middle",title:"중간 글",publishedAt:"2026-01-05T02:00:00-09:00",order:2},
+  ];
+  const topic = topics.find(topic => topic.id === "security");
+  for (const html of [home(posts),topicPage(posts,topic)]) {
+    const links = [...html.matchAll(/href="\/docs\/security\/([^/]+)\/"/g)].map(match=>match[1]);
+    assert.deepEqual(links,["latest","middle","older"]);
+  }
+});
+
+test("sidebar categories match the Home cards on every topic page", () => {
+  const landing = home([]);
+  const cards = [...landing.matchAll(/<section class="subject" id="([^"]+)">/g)].map(match => match[1]);
+  assert.deepEqual(cards,topics.filter(topic => topic.id !== "ai-agent").map(topic => topic.id));
+  for (const html of [landing,...topics.map(topic => topicPage([],topic))]) {
+    const sidebar = html.match(/<ul class="topic-navigation">([\s\S]*?)<\/ul>/)[1];
+    const links = [...sidebar.matchAll(/href="\/topics\/([^/]+)\/"/g)].map(match => match[1]);
+    assert.deepEqual(links,cards);
+  }
+});
+
+test("posts with no section make one dated list and link directly to their topic", () => {
+  const topic = topics.find(item => item.id === "devops");
+  const base = {topic:topic.id,body:"본문"};
+  const posts = [
+    {...base,slug:"older",title:"오래된 글",publishedAt:"2026-01-01T00:00:00Z"},
+    {...base,slug:"newer",title:"새 글",publishedAt:"2026-02-01T00:00:00Z"},
+  ];
+  const html = topicPage(posts,topic);
+  const links = [...html.matchAll(/href="\/docs\/devops\/([^/]+)\/"/g)].map(match => match[1]);
+  assert.deepEqual(links,["newer","older"]);
+  assert.equal(html.match(/class="document-list"/g).length,1);
+  assert.doesNotMatch(html, /<h2\b|#section-/);
+  const article = Article({post:posts[1],posts});
+  assert.match(article.content, /<a href="\/topics\/devops\/">DevOps<\/a><\/nav>/);
+  assert.match(article.content, /href="\/docs\/devops\/older\/"><span>다음 글/);
+});
+
+test("certifications are grouped by exam without treating coding-test topics as certifications", () => {
+  assert.equal(certificationSection("정보처리기사 필기"),"정보처리기사");
+  assert.equal(certificationSection("정보처리기사 실기"),"정보처리기사");
+  assert.equal(certificationSection("Cloud","AZ900 합격 후기"),"Azure AZ-900");
+  assert.equal(certificationSection("DevOps/cloudOps","[CKA] 기본"),"Kubernetes CKA");
+  assert.equal(certificationSection("코딩테스트 시험 대비/후기"),undefined);
+  assert.ok(topics.some(topic=>topic.id==="certification"));
 });

@@ -1,15 +1,33 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {createHash} from "node:crypto";
+import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 import matter from "gray-matter";
 import {createMarkdownRenderer} from "../src/markdown.mjs";
-import {topics,site,postHref,topicHref,escapeHtml as e} from "../src/site.mjs";
+import {codeThemes,topics,site,postHref,topicHref,escapeHtml as e} from "../src/site.mjs";
 import {home,topicPage,articlePage,searchPage,page} from "../src/templates.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const output = path.join(root, "dist");
+const require = createRequire(import.meta.url);
 const hash = (value) => createHash("sha256").update(value).digest("hex");
+const manifestPath = path.join(output,"build-manifest.json");
+
+function outputFile(relative) {
+  const target = path.resolve(output,relative);
+  if (!target.startsWith(output+path.sep)) throw new Error("Invalid output path");
+  return target;
+}
+
+async function readPreviousPages() {
+  try {
+    return JSON.parse(await fs.readFile(manifestPath,"utf8")).pages;
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
 
 async function copyChanged(from,to) {
   await fs.mkdir(to,{recursive:true});
@@ -23,7 +41,8 @@ async function copyChanged(from,to) {
   }
 }
 
-export async function build() {
+async function buildSite() {
+  const previousPages = await readPreviousPages();
   const contentDir=path.join(root,"content","posts");
   const filenames=(await fs.readdir(contentDir)).filter(name=>name.endsWith(".md")).sort();
   const posts=[];
@@ -34,6 +53,7 @@ export async function build() {
     for (const key of ["slug","title","topic","publishedAt"]) if (!data[key]) throw new Error(`Missing ${key}: ${filename}`);
     if (data.slug!==path.basename(filename,".md")) throw new Error(`Slug mismatch: ${filename}`);
     if (!topics.some(t=>t.id===data.topic)) throw new Error(`Unknown topic: ${filename}`);
+    if (data.section !== undefined && typeof data.section !== "string") throw new Error(`Expected a single section name: ${filename}`);
     if (!/^\d{4}-\d{2}-\d{2}T/.test(String(data.publishedAt))) throw new Error(`Invalid date: ${filename}`);
     posts.push({...data,publishedAt:String(data.publishedAt),body:content.trim(),sourceHash:hash(source),filename});
   }
@@ -44,8 +64,7 @@ export async function build() {
   const renderMarkdown = createMarkdownRenderer(posts);
   const generated=[];
   const write=async(relative,content)=>{
-    const target=path.resolve(output,relative);
-    if (!target.startsWith(output+path.sep)) throw new Error("Invalid output path");
+    const target = outputFile(relative);
     await fs.mkdir(path.dirname(target),{recursive:true});
     await fs.writeFile(target,content,"utf8");generated.push(relative.replaceAll(path.sep,"/"));
   };
@@ -53,6 +72,12 @@ export async function build() {
   await copyChanged(path.join(root,"public"),output);
   await fs.mkdir(path.join(output,"assets"),{recursive:true});
   for(const name of ["base.css","client.js"]) await fs.copyFile(path.join(root,"src",name),path.join(output,"assets",name));
+  const themeDirectory = path.join(output,"assets","code-themes");
+  await fs.mkdir(themeDirectory,{recursive:true});
+  for (const theme of codeThemes) {
+    const stylesheet = require.resolve("highlight.js/styles/" + theme.stylesheet);
+    await fs.copyFile(stylesheet,path.join(themeDirectory,theme.id + ".css"));
+  }
   await write("index.html",home(posts));
   for(const topic of topics) await write(topicHref(topic.id).slice(1)+"index.html",topicPage(posts,topic));
   const search=[];
@@ -67,9 +92,20 @@ export async function build() {
   await write("404.html",page({title:"문서를 찾을 수 없습니다",posts,content:'<h1 id="page-title">문서를 찾을 수 없습니다.</h1><p class="search-status"><a href="/">전체 문서로 이동</a></p>'}));
   await write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+["/",...topics.map(t=>topicHref(t.id)),...posts.map(postHref)].map(href=>`<url><loc>${site.url}${e(href)}</loc></url>`).join("")+"</urlset>");
   await write("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-  const manifest={documents:posts.length,topics:topics.map(t=>({id:t.id,count:posts.filter(p=>p.topic===t.id).length})),pages:generated.filter(p=>p.endsWith(".html")),sources:posts.map(p=>({file:p.filename,sha256:p.sourceHash,href:postHref(p)}))};
-  await write("build-manifest.json",JSON.stringify(manifest,null,2));
+  const pages = new Set(generated.filter(relative => relative.endsWith(".html")));
+  for (const relative of previousPages) {
+    if (!pages.has(relative)) await fs.rm(outputFile(relative),{force:true});
+  }
+  const manifest={documents:posts.length,topics:topics.map(t=>({id:t.id,count:posts.filter(p=>p.topic===t.id).length})),pages:[...pages],sources:posts.map(p=>({file:p.filename,sha256:p.sourceHash,href:postHref(p)}))};
+  await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2),"utf8");
   console.log(`Built ${posts.length} documents, ${topics.length} topics and ${manifest.pages.length} HTML pages.`);
   return manifest;
 }
+let pendingBuild = Promise.resolve();
+export function build() {
+  const result = pendingBuild.then(buildSite);
+  pendingBuild = result.catch(() => {});
+  return result;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) await build();

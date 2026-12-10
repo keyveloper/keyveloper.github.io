@@ -2,8 +2,8 @@
 title: "[SAA-C03] Machine Learning 서비스"
 description: "[SAA-C03] Machine Learning 서비스 — #개발자의도구들 #AWSComprehend #AWSTranslate #AWSTranscribe #AWSRekognition #AWS..."
 slug: "saa-c03-machine-learning-224067301511"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS SAA-C03"
 order: 290
 tags: ["공지사항","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "공지사항"
 sourceCategoryPath: ["공지사항"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/saa-c03-machine-learning-224067301511/"
 ---
 
 #개발자의도구들 #AWSComprehend #AWSTranslate #AWSTranscribe #AWSRekognition #AWSTextTract

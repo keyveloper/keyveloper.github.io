@@ -2,9 +2,9 @@
 title: "SQL공부 할 때 필요한 글 - SELECT, DELETE, UPDATE, INSERT INTO"
 description: "SQL공부 할 때 필요한 글 - SELECT, DELETE, UPDATE, INSERT INTO — #정보처리기사 #SQL #SQL공부 #SQLSELECT #SQLDELETE #SQLUPDATE #SQ..."
 slug: "sql-select-delete-update-insert-into-223362830971"
-topic: "cs"
-tutorial: "computer-science-foundations"
-section: "정보처리기사 필기"
+topic: "certification"
+tutorial: "certification"
+section: "정보처리기사"
 order: 2890
 tags: ["정보처리기사 필기","Naver Blog"]
 author: "공부기록"
@@ -18,6 +18,7 @@ sourceCategory: "정보처리기사 필기"
 sourceCategoryPath: ["정보처리기사 필기"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cs/sql-select-delete-update-insert-into-223362830971/"
 ---
 
 #정보처리기사 #SQL #SQL공부 #SQLSELECT #SQLDELETE #SQLUPDATE #SQLINSERTINTO

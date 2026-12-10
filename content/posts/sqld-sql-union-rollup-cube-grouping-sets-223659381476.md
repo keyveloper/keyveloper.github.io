@@ -2,8 +2,8 @@
 title: "[SQLD] SQL 집합연산자, UNION-ROLLUP, CUBE, GROUPING SETS"
 description: "[SQLD] SQL 집합연산자, UNION-ROLLUP, CUBE, GROUPING SETS — #SQLD #개발자의도구들 #SQL집합연산자 #SQLUNION #SQLROLLUP #SQLCUBE #..."
 slug: "sqld-sql-union-rollup-cube-grouping-sets-223659381476"
-topic: "backend"
-tutorial: "backend-engineering"
+topic: "certification"
+tutorial: "certification"
 section: "SQLD"
 order: 1890
 tags: ["SQLD","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "SQLD"
 sourceCategoryPath: ["SQLD"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/backend/sqld-sql-union-rollup-cube-grouping-sets-223659381476/"
 ---
 
 #SQLD #개발자의도구들 #SQL집합연산자 #SQLUNION #SQLROLLUP #SQLCUBE #SQLGROUPINGSETS

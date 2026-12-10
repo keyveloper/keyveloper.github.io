@@ -4,7 +4,6 @@ description: "Window 11 AsusZenbook 14 젠북 터치패드 안될때 — #asusze
 slug: "window-11-asuszenbook-14-223809843516"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "개발 도구"
 order: 1210
 tags: ["Tools Tip","Naver Blog"]
 author: "공부기록"

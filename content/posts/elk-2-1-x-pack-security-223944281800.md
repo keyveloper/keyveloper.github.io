@@ -4,7 +4,6 @@ description: "[ELK] 2.1 X-Pack Security 설정 및 오류 모음 — #개발자�
 slug: "elk-2-1-x-pack-security-223944281800"
 topic: "devops"
 tutorial: "devops-foundations"
-section: "ELK"
 order: 890
 tags: ["DevOps/cloudOps","Naver Blog"]
 author: "공부기록"

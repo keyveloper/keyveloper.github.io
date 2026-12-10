@@ -2,8 +2,8 @@
 title: "AWS DVA-C02 #33 CloudFront도메인 설정"
 description: "AWS DVA-C02 #33 CloudFront도메인 설정 — #개발자의도구들 #AWS시험 #CloudFront도메인 #AWS클라우드프론트 참고: ExamPotic Disscussion..."
 slug: "aws-dva-c02-33-cloudfront-223971869251"
-topic: "cloud"
-tutorial: "cloud-foundations"
+topic: "certification"
+tutorial: "certification"
 section: "AWS DVA-C02"
 order: 720
 tags: ["DVA-C02","Naver Blog"]
@@ -18,6 +18,7 @@ sourceCategory: "DVA-C02"
 sourceCategoryPath: ["DVA-C02"]
 sourcePlatform: "naver-blog"
 sourceVisibility: "public"
+permalink: "/docs/cloud/aws-dva-c02-33-cloudfront-223971869251/"
 ---
 
 #개발자의도구들 #AWS시험 #CloudFront도메인 #AWS클라우드프론트
