@@ -10,34 +10,64 @@ function topicNavigation(posts, active) {
   return `<nav class="topic-navigation" aria-label="대주제">${links.join("")}</nav>`;
 }
 
-function postList(posts, topic) {
+export const pageSize = 15;
+export const pageHref = (base, number) => number === 1 ? base : base + "page/" + number + "/";
+
+export function createFeed(posts, topic) {
+  const base = topic ? topicHref(topic.id) : "/";
   const sorted = posts.filter(p=>!topic || p.topic===topic.id).sort(newestPostsFirst);
-  const sections = new Set();
-  const rows = sorted.map(post=>{
+  const sections = new Map();
+  if (topic) sorted.forEach((post,index)=>{
+    if (!post.section) return;
+    const id = sectionId(post.section);
+    if (!sections.has(id)) sections.set(id,index);
+  });
+  return {posts, topic, base, sorted, sections, pages:Math.max(1,Math.ceil(sorted.length/pageSize))};
+}
+
+export function postRow(post, topic, anchor) {
     const group = topics.find(t=>t.id===post.topic);
-    const section = topic && post.section && sectionId(post.section);
-    const id = section && !sections.has(section) ? ` id="${e(section)}"` : "";
-    if (section) sections.add(section);
+    const id = anchor ? ` id="${e(anchor)}"` : "";
     const tags = post.tags || [];
     const date = post.publishedAt.slice(0,10);
     const href = e(postHref(post));
     const image = post.coverImage ? `<a class="post-thumbnail" href="${href}" tabindex="-1" aria-hidden="true"><img src="${e(post.coverImage)}" alt="" loading="lazy" decoding="async" width="280" height="188"></a>` : "";
     const summary = post.excerpt || post.description || "";
-    return `<li class="post-row"${id} data-tags="${e(JSON.stringify(tags))}">
+    return `<li class="post-row"${id}>
       <div class="post-summary">
         <div class="post-labels"><a class="topic-label" href="${topicHref(group.id)}">${e(group.label)}</a>${tagLinks(tags.slice(0,2),topic?topicHref(topic.id):"/")}</div>
         <h2><a href="${href}">${e(post.title)}</a></h2>
         <div class="post-byline">${post.author?e(post.author)+" · ":""}<time datetime="${e(post.publishedAt)}">${date.replaceAll("-",".")}</time></div>
         ${summary?`<p>${e(summary)}</p>`:""}
       </div>${image}</li>`;
+}
+
+function moreLink(next) {
+  return `<div class="load-more" role="status"><a data-more href="${e(next || "#")}"${next?"":" hidden"}>더 보기</a></div>`;
+}
+
+export function feedPage({posts, topic, base, sorted, sections, pages}, number = 1) {
+  const start = (number-1)*pageSize;
+  const rows = sorted.slice(start,start+pageSize).map((post,i)=>{
+    const id = topic && post.section && sectionId(post.section);
+    return postRow(post, topic, sections.get(id)===start+i ? id : "");
   });
-  return `<section class="feed" aria-labelledby="page-title">
-    <h1 id="page-title">${topic?e(topic.label):"최신 글"}</h1>
+  // Keep existing /topics/.../#section-... links valid for older sections.
+  const targets = number===1 ? [...sections].filter(([,index])=>index>=pageSize).map(([id,index])=>
+    `<a class="section-target" id="${e(id)}" href="${pageHref(base,1+Math.floor(index/pageSize))}#${e(id)}">해당 섹션으로 이동</a>`
+  ).join("") : "";
+  const title = topic ? topic.label : "최신 글";
+  const content = `<section class="feed" data-base="${base}" aria-labelledby="page-title">
+    <h1 id="page-title">${e(title)}</h1>
     ${topicNavigation(posts,topic?.id)}
     <div class="tag-selection" hidden><span role="status"></span><a href="${topic?topicHref(topic.id):"/"}">필터 해제</a></div>
+    ${targets}
+    ${number>1?`<a class="previous-page" href="${pageHref(base,number-1)}">← 이전 글 목록</a>`:""}
     <ul class="post-list">${rows.join("")}</ul>
+    ${moreLink(number<pages?pageHref(base,number+1):"")}
     ${rows.length?"":'<p class="empty-state">아직 게시한 글이 없습니다.</p>'}
   </section>`;
+  return page({title:number===1?title:title+" · "+number,content,posts,topic:topic?.id,path:pageHref(base,number)});
 }
 
 export function tagsPage(posts) {
@@ -94,11 +124,11 @@ export function page({title, content, posts, topic, post, toc = [], path = "/", 
 }
 
 export function home(posts) {
-  return page({title:"최신 글",content:postList(posts),posts});
+  return feedPage(createFeed(posts));
 }
 
 export function topicPage(posts,topic) {
-  return page({title:topic.label,content:postList(posts,topic),posts,topic:topic.id,path:topicHref(topic.id)});
+  return feedPage(createFeed(posts,topic));
 }
 
 export function articlePage(posts, post, renderMarkdown) {
@@ -109,6 +139,6 @@ export function articlePage(posts, post, renderMarkdown) {
   };
 }
 
-export function searchPage(posts) {
-  return page({title:"검색",posts,path:"/search/",content:`<h1 id="page-title">검색</h1><p id="search-status" class="search-status" role="status" aria-live="polite">검색어를 입력하세요.</p><ol id="search-results" class="search-results"></ol>`});
+export function searchPage(posts, version) {
+  return page({title:"검색",posts,path:"/search/",content:`<h1 id="page-title">검색</h1><p id="search-status" class="search-status" role="status" aria-live="polite">검색어를 입력하세요.</p><ol id="search-results" class="search-results" data-limit="${pageSize}" data-version="${e(version)}"></ol>${moreLink()}`});
 }

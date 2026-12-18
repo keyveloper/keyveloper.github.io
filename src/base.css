@@ -32,6 +32,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 .topic-navigation a:hover,.tag-cloud a:hover{background:var(--subtle);border-color:var(--line-strong)}
 .topic-navigation a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent);font-weight:700}
 .topic-navigation [aria-current] span{color:inherit}
+.load-more{text-align:center;color:var(--muted);font-size:.93rem}
+.load-more:has(a:not([hidden])){margin-top:16px}
+.load-more a,.previous-page,.section-target:target{display:inline-block;padding:10px 26px;border:1px solid var(--line);border-radius:24px}
+.load-more a:hover,.previous-page:hover{background:var(--subtle);text-decoration:none}
+.load-more a[aria-disabled]{cursor:progress}
+.previous-page,.section-target:target{margin-bottom:20px;font-size:.9rem}
+.section-target{display:none}
 .feed .post-list{list-style:none;border-top:1px solid var(--line)}
 .post-row{display:flex;gap:clamp(24px,4vw,58px);align-items:center;padding:31px 0 32px;content-visibility:auto;contain-intrinsic-size:auto 168px}
 .post-row+.post-row{border-top:1px solid var(--line)}

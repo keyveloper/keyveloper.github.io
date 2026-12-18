@@ -7,7 +7,8 @@ import matter from "gray-matter";
 import {createMarkdownRenderer} from "../src/markdown.mjs";
 import {codeThemes,topics,site,postHref,topicHref,escapeHtml as e} from "../src/site.mjs";
 import {postMetadata} from "./post-metadata.mjs";
-import {home,topicPage,articlePage,searchPage,tagsPage,page} from "../src/templates.mjs";
+import {createFeed,feedPage,pageSize,pageHref,postRow,articlePage,searchPage,tagsPage,page} from "../src/templates.mjs";
+import {bucketCount,searchBuckets} from "../src/search.js";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const output = path.join(root, "dist");
@@ -23,7 +24,8 @@ function outputFile(relative) {
 
 async function readPreviousPages() {
   try {
-    return JSON.parse(await fs.readFile(manifestPath,"utf8")).pages;
+    const {pages,batches=[]} = JSON.parse(await fs.readFile(manifestPath,"utf8"));
+    return [...pages,...batches];
   } catch (error) {
     if (error.code === "ENOENT") return [];
     throw error;
@@ -40,6 +42,59 @@ async function copyChanged(from,to) {
       if (!targetStat || targetStat.size!==sourceStat.size || targetStat.mtimeMs<sourceStat.mtimeMs) await fs.copyFile(source,target);
     }
   }
+}
+
+// Many tags point to the same handful of posts. Store each distinct slice
+// once and keep only its identifier in the per-topic tag directory.
+export async function buildFeeds(posts,write) {
+  const written = new Set();
+  for (const topic of [undefined,...topics]) {
+    const feed = createFeed(posts,topic);
+    for (let number=1;number<=feed.pages;number++) {
+      await write(pageHref(feed.base,number).slice(1)+"index.html",feedPage(feed,number));
+    }
+    const tags = new Map();
+    for (const post of feed.sorted) {
+      const row = postRow(post,topic);
+      for (const tag of post.tags || []) {
+        const key = tag.normalize("NFC").toLowerCase();
+        if (!tags.has(key)) tags.set(key,[]);
+        tags.get(key).push(row);
+      }
+    }
+    const directory = new Map();
+    for (const [key,rows] of tags) {
+      const chunks = [];
+      for (let i=0;i<rows.length;i+=pageSize) {
+        const html = rows.slice(i,i+pageSize).join("");
+        const id = hash(html).slice(0,20);
+        if (!written.has(id)) {
+          await write("batches/tags/"+id+".json",JSON.stringify(html));
+          written.add(id);
+        }
+        chunks.push(id);
+      }
+      directory.set(key,{count:rows.length,chunks});
+    }
+    await write(feed.base.slice(1)+"tag-pages.json",JSON.stringify(Object.fromEntries(directory)));
+  }
+}
+
+async function buildSearch(search,write) {
+  search.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)||a.title.localeCompare(b.title,"ko")||a.href.localeCompare(b.href));
+  const json = JSON.stringify(search);
+  const version = hash(json).slice(0,16);
+  const base = "batches/search/"+version+"/";
+  const buckets = searchBuckets(search);
+  for (let i=0;i<bucketCount;i++) {
+    await write(base+"keys-"+i+".json",JSON.stringify(Object.fromEntries(buckets.get(i) || [])));
+  }
+  for (const [id,post] of search.entries()) {
+    await write(base+id+".json",JSON.stringify(post));
+  }
+  // Older clients may still request this file. The new UI uses only batches.
+  await write("search-index.json",json);
+  return version;
 }
 
 async function buildSite() {
@@ -72,7 +127,7 @@ async function buildSite() {
   await fs.mkdir(output,{recursive:true});
   await copyChanged(path.join(root,"public"),output);
   await fs.mkdir(path.join(output,"assets"),{recursive:true});
-  for(const name of ["base.css","client.js"]) await fs.copyFile(path.join(root,"src",name),path.join(output,"assets",name));
+  for(const name of ["base.css","client.js","search.js"]) await fs.copyFile(path.join(root,"src",name),path.join(output,"assets",name));
   const themeDirectory = path.join(output,"assets","code-themes");
   await fs.mkdir(themeDirectory,{recursive:true});
   for (const theme of codeThemes) {
@@ -86,20 +141,21 @@ async function buildSite() {
     post.excerpt = article.excerpt;
     search.push({title:post.title,topic:topics.find(t=>t.id===post.topic).label,section:post.section,date:post.publishedAt,href:postHref(post),tags:post.tags||[],text:article.text});
   }
-  await write("index.html",home(posts));
-  for(const topic of topics) await write(topicHref(topic.id).slice(1)+"index.html",topicPage(posts,topic));
+  await buildFeeds(posts,write);
   await write("tags/index.html",tagsPage(posts));
-  await write("search/index.html",searchPage(posts));
-  await write("search-index.json",JSON.stringify(search));
+  const version = await buildSearch(search,write);
+  await write("search/index.html",searchPage(posts,version));
   await write(".nojekyll","");
   await write("404.html",page({title:"문서를 찾을 수 없습니다",posts,content:'<h1 id="page-title">문서를 찾을 수 없습니다.</h1><p class="search-status"><a href="/">전체 문서로 이동</a></p>'}));
   await write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+["/","/tags/",...topics.map(t=>topicHref(t.id)),...posts.map(postHref)].map(href=>`<url><loc>${site.url}${e(href)}</loc></url>`).join("")+"</urlset>");
   await write("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
   const pages = new Set(generated.filter(relative => relative.endsWith(".html")));
+  const batches = generated.filter(relative=>relative.startsWith("batches/"));
+  const current = new Set(generated);
   for (const relative of previousPages) {
-    if (!pages.has(relative)) await fs.rm(outputFile(relative),{force:true});
+    if (!current.has(relative)) await fs.rm(outputFile(relative),{force:true});
   }
-  const manifest={documents:posts.length,topics:topics.map(t=>({id:t.id,count:posts.filter(p=>p.topic===t.id).length})),pages:[...pages],sources:posts.map(p=>({file:p.filename,sha256:p.sourceHash,href:postHref(p)}))};
+  const manifest={documents:posts.length,topics:topics.map(t=>({id:t.id,count:posts.filter(p=>p.topic===t.id).length})),pages:[...pages],batches,sources:posts.map(p=>({file:p.filename,sha256:p.sourceHash,href:postHref(p)}))};
   await fs.writeFile(manifestPath,JSON.stringify(manifest,null,2),"utf8");
   console.log(`Built ${posts.length} documents, ${topics.length} topics and ${manifest.pages.length} HTML pages.`);
   return manifest;

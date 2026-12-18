@@ -25,24 +25,149 @@ if(tagSearch){
   });
 }
 
-const selection=document.querySelector(".tag-selection");
-const tag=new URLSearchParams(location.search).get("tag")?.normalize("NFC").trim();
-if(selection && tag){
-  const key=tag.toLowerCase();
-  let count=0;
-  for(const row of document.querySelectorAll(".post-row")){
-    row.hidden=!JSON.parse(row.dataset.tags).some(value=>value.toLowerCase()===key);
-    if(!row.hidden)count++;
-  }
-  selection.hidden=false;
-  selection.querySelector("span").textContent="#"+tag+" · "+(count?count+"개":"게시글이 없습니다.");
-  document.title="#"+tag+" · "+document.title;
+async function fetchData(path,html=false) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error("Cannot load " + path);
+  return html ? response.text() : response.json();
 }
 
-for(const img of document.querySelectorAll(".post-thumbnail img")){
-  const hide=()=>{ img.parentElement.hidden=true; };
-  if(img.complete && !img.naturalWidth)hide();
-  else img.addEventListener("error",hide,{once:true});
+function markup(html) {
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  return template.content;
+}
+
+// Only one batch may be in flight. A failed request leaves the cursor in
+// place and requires a manual retry, even if the sentinel is still visible.
+function progressiveList(list, readNext, initial=false) {
+  const link = document.querySelector("[data-more]");
+  if (!initial && link.hidden) return;
+  const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries=>{
+    if (entries.some(entry=>entry.isIntersecting)) load();
+  },{rootMargin:"0px 0px 500px 0px"}) : null;
+  let loading = false, done = false;
+  const back = performance.getEntriesByType("navigation")[0]?.type==="back_forward";
+  let restore = back && history.state?.feed;
+  window.addEventListener("pagehide",()=>{
+    const index = [...list.children].findIndex(row=>row.getBoundingClientRect().bottom>0);
+    const offset = list.children[index]?.getBoundingClientRect().top;
+    history.replaceState({...history.state,feed:{count:list.childElementCount,y:scrollY,index,offset}},"");
+  });
+
+  function restorePosition() {
+    if (!restore) return;
+    const row = list.children[restore.index];
+    scrollTo(0,restore.y);
+    if (row) scrollBy(0,row.getBoundingClientRect().top - restore.offset);
+    restore = null;
+  }
+
+  async function load(manual=false) {
+    if (loading || done) return;
+    loading = true;
+    observer?.disconnect();
+    link.hidden = false;
+    link.textContent = "불러오는 중…";
+    link.setAttribute("aria-disabled","true");
+    list.setAttribute("aria-busy","true");
+    const previous = list.lastElementChild;
+    try {
+      do {
+        const {fragment,more} = await readNext();
+        list.append(fragment);
+        done = !more;
+      } while (!done && restore && list.childElementCount<restore.count);
+      restorePosition();
+      if (manual) {
+        const added = previous ? previous.nextElementSibling : list.firstElementChild;
+        added?.querySelector("h2 a, :scope > a")?.focus({preventScroll:true});
+      }
+      link.hidden = done;
+      link.textContent = "더 보기";
+      if (!done) observer?.observe(link);
+    } catch {
+      link.textContent = "불러오지 못했습니다. 다시 시도";
+      const status = document.getElementById("search-status");
+      if (status && !list.childElementCount) status.textContent = "검색을 불러오지 못했습니다.";
+    } finally {
+      list.removeAttribute("aria-busy");
+      link.removeAttribute("aria-disabled");
+      loading = false;
+    }
+  }
+  link.addEventListener("click",event=>{
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    load(true);
+  });
+  if (initial || (restore && restore.count>list.childElementCount)) {
+    load();
+  } else {
+    restorePosition();
+    observer?.observe(link);
+  }
+}
+
+function startFeed(feed) {
+  const list = feed.querySelector(".post-list");
+  const link = feed.querySelector("[data-more]");
+  const tag = new URLSearchParams(location.search).get("tag")?.normalize("NFC").trim();
+  if (tag) {
+    const selection = feed.querySelector(".tag-selection");
+    const status = selection.querySelector("span");
+    selection.hidden = false;
+    status.textContent = "#"+tag;
+    document.title = "#"+tag+" · "+document.title;
+    list.replaceChildren();
+    feed.querySelector(".previous-page")?.remove();
+    feed.querySelector(".empty-state")?.remove();
+    link.href = "#";
+    let info, index = 0;
+    progressiveList(list,async()=>{
+      if (!info) {
+        const directory = await fetchData(feed.dataset.base+"tag-pages.json");
+        const key = tag.toLowerCase();
+        info = Object.hasOwn(directory,key) ? directory[key] : {count:0,chunks:[]};
+        status.textContent = "#"+tag+" · "+(info.count?info.count+"개":"게시글이 없습니다.");
+      }
+      if (!info.count) return {fragment:new DocumentFragment(),more:false};
+      const fragment = markup(await fetchData("/batches/tags/"+info.chunks[index]+".json"));
+      index++;
+      return {fragment,more:index<info.chunks.length};
+    },true);
+    return;
+  }
+
+  const followSection = ()=>{
+    const target = [...feed.querySelectorAll(".section-target")].find(link=>link.hash===location.hash);
+    if (target) location.replace(target.href);
+  };
+  followSection();
+  window.addEventListener("hashchange",followSection);
+  progressiveList(list,async()=>{
+    const doc = markup(await fetchData(link.href,true));
+    const rows = doc.querySelector(".post-list");
+    const next = doc.querySelector("[data-more]");
+    if (!rows?.childElementCount || !next) throw new Error("Invalid feed page");
+    const fragment = new DocumentFragment();
+    for (const row of [...rows.children]) {
+      if (row.id) document.getElementById(row.id)?.closest(".section-target")?.remove();
+      fragment.append(row);
+    }
+    link.href = next.getAttribute("href");
+    return {fragment,more:!next.hidden};
+  });
+}
+
+const feed = document.querySelector(".feed");
+if (feed) {
+  feed.addEventListener("error",event=>{
+    if (event.target.matches(".post-thumbnail img")) event.target.parentElement.hidden = true;
+  },true);
+  for (const img of feed.querySelectorAll(".post-thumbnail img")) {
+    if (img.complete && !img.naturalWidth) img.parentElement.hidden = true;
+  }
+  startFeed(feed);
 }
 
 const codeThemeButtons = [...document.querySelectorAll("[data-code-theme-option]")];
@@ -105,26 +230,20 @@ if (location.hostname === "127.0.0.1") {
   }
 }
 
-const results=document.getElementById("search-results");
-const status=document.getElementById("search-status");
-const normalize=value=>String(value).normalize("NFKC").toLocaleLowerCase();
-async function search(){
-  if(!query)return;
-  status.textContent="검색 중…";
-  try{
-    const response=await fetch("/search-index.json");
-    if(!response.ok)throw new Error("Search index unavailable");
-    const index=await response.json(),terms=normalize(query).split(/\s+/).filter(Boolean);
-    const matches=index.map(post=>{
-      const title=normalize(post.title),tags=normalize(post.tags.join(" ")),body=normalize(post.text);
-      const haystack=title+" "+tags+" "+body+" "+normalize([post.topic,post.section].join(" "));
-      if(!terms.every(term=>haystack.includes(term)))return null;
-      const score=terms.reduce((sum,term)=>sum+(title.includes(term)?30:0)+(tags.includes(term)?10:0)+(body.includes(term)?1:0),0);
-      return {post,score};
-    }).filter(Boolean).sort((a,b)=>Date.parse(b.post.date)-Date.parse(a.post.date)||b.score-a.score||a.post.title.localeCompare(b.post.title,"ko"));
-    status.textContent=matches.length ? query+" · "+matches.length+"개" : "검색 결과가 없습니다.";
-    const fragment=document.createDocumentFragment();
-    for(const {post} of matches){
+const results = document.getElementById("search-results");
+if (results && query) {
+  const status = document.getElementById("search-status");
+  const base = "/batches/search/"+results.dataset.version+"/";
+  const limit = Number(results.dataset.limit);
+  let ids, cursor = 0;
+  status.textContent = "검색 중…";
+  progressiveList(results,async()=>{
+    const {normalize,candidates,searchBatch} = await import("./search.js");
+    const terms = normalize(query).split(/\s+/).filter(Boolean);
+    ids ??= await candidates(terms,n=>fetchData(base+"keys-"+n+".json"));
+    const batch = await searchBatch(ids,cursor,limit,terms,id=>fetchData(base+id+".json"));
+    const fragment = new DocumentFragment();
+    for (const post of batch.posts) {
       const item=document.createElement("li"),link=document.createElement("a"),title=document.createElement("strong"),excerpt=document.createElement("p"),context=document.createElement("span");
       link.href=post.href;title.textContent=post.title;
       const offset=Math.max(0,normalize(post.text).indexOf(terms[0])-50);
@@ -132,12 +251,13 @@ async function search(){
       context.className="result-context";context.textContent=post.section ? post.topic+" / "+post.section : post.topic;
       link.append(title,excerpt,context);item.append(link);fragment.append(item);
     }
-    results.replaceChildren(fragment);
-  }catch{
-    status.textContent="검색을 불러오지 못했습니다. 다시 시도해 주세요.";
-  }
+    cursor = batch.cursor;
+    const count = results.childElementCount + batch.posts.length;
+    const more = cursor < ids.length;
+    status.textContent = count ? query+" · "+count+(more?"개 표시 중":"개") : "검색 결과가 없습니다.";
+    return {fragment,more};
+  },true);
 }
-if(results)search();
 
 const tocLinks=[...document.querySelectorAll(".on-this-page a[href^='#']")];
 const observed=tocLinks.map(link=>({link,heading:document.getElementById(decodeURIComponent(link.hash.slice(1)))})).filter(x=>x.heading);

@@ -12,7 +12,7 @@
     "preview": "node scripts/serve.mjs",
     "editor": "node scripts/open-editor.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --test tests/article.test.mjs tests/editor.test.mjs tests/naver-sync.test.mjs",
+    "test": "node --test tests/article.test.mjs tests/feed.test.mjs tests/editor.test.mjs tests/naver-sync.test.mjs",
     "sync:naver": "node scripts/naver-sync.mjs"
   },
   "dependencies": {
