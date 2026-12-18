@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {Article} from "../src/components/Article.mjs";
 import {createMarkdownRenderer} from "../src/markdown.mjs";
 import {certificationSection, topics} from "../src/site.mjs";
-import {home, topicPage} from "../src/templates.mjs";
+import {articlePage, home, tagsPage, topicPage} from "../src/templates.mjs";
 
 test("Markdown renders tables, code and images through the shared article", () => {
   const post = {
@@ -144,15 +144,25 @@ test("the overview and topic lists prioritize publication time over manual order
   }
 });
 
-test("sidebar categories match the Home cards on every topic page", () => {
-  const landing = home([]);
-  const cards = [...landing.matchAll(/<section class="subject" id="([^"]+)">/g)].map(match => match[1]);
-  assert.deepEqual(cards,topics.filter(topic => topic.id !== "ai-agent").map(topic => topic.id));
-  for (const html of [landing,...topics.map(topic => topicPage([],topic))]) {
-    const sidebar = html.match(/<ul class="topic-navigation">([\s\S]*?)<\/ul>/)[1];
-    const links = [...sidebar.matchAll(/href="\/topics\/([^/]+)\/"/g)].map(match => match[1]);
-    assert.deepEqual(links,cards);
-  }
+test("home and topic feeds are newest first with counts, tags and optional Naver covers", () => {
+  const posts = [
+    {topic:"cs",slug:"first",title:"이전 글",publishedAt:"2026-10-01T00:00:00Z",tags:["Cloud"]},
+    {topic:"ai-agent",slug:"recent",title:"최신 <글>",publishedAt:"2026-12-01T00:00:00Z",tags:["cloud","C++"],coverImage:"/images/naver/123/cover.png"},
+    {topic:"cs",slug:"newer",title:"새 글",publishedAt:"2026-11-01T00:00:00Z",tags:["한글"],section:"운영체제"},
+  ];
+  const html = home(posts);
+  assert.ok(html.indexOf("최신 &lt;글&gt;")<html.indexOf("새 글") && html.indexOf("새 글")<html.indexOf("이전 글"));
+  assert.equal(html.match(/class="post-row"/g).length,3);
+  assert.equal(html.match(/<img /g).length,1);
+  assert.match(html,/src="\/images\/naver\/123\/cover.png"/);
+  assert.match(html,/href="\/\?tag=C%2B%2B"/);
+  for (const t of topics) assert.ok(html.includes('href="/topics/'+t.id+'/"'));
+  const cs = topicPage(posts,topics.find(t=>t.id==="cs"));
+  assert.equal(cs.match(/class="post-row"/g).length,2);
+  assert.ok(cs.indexOf("새 글")<cs.indexOf("이전 글"));
+  assert.match(cs,/id="section-운영체제"/);
+  assert.doesNotMatch(cs,/최신 &lt;글&gt;/);
+  assert.match(tagsPage(posts),/#cloud <span>2<\/span>/);
 });
 
 test("posts with no section make one dated list and link directly to their topic", () => {
@@ -165,8 +175,8 @@ test("posts with no section make one dated list and link directly to their topic
   const html = topicPage(posts,topic);
   const links = [...html.matchAll(/href="\/docs\/devops\/([^/]+)\/"/g)].map(match => match[1]);
   assert.deepEqual(links,["newer","older"]);
-  assert.equal(html.match(/class="document-list"/g).length,1);
-  assert.doesNotMatch(html, /<h2\b|#section-/);
+  assert.equal(html.match(/class="post-list"/g).length,1);
+  assert.doesNotMatch(html, /#section-/);
   const article = Article({post:posts[1],posts});
   assert.match(article.content, /<a href="\/topics\/devops\/">DevOps<\/a><\/nav>/);
   assert.match(article.content, /href="\/docs\/devops\/older\/"><span>다음 글/);
@@ -179,4 +189,55 @@ test("certifications are grouped by exam without treating coding-test topics as 
   assert.equal(certificationSection("DevOps/cloudOps","[CKA] 기본"),"Kubernetes CKA");
   assert.equal(certificationSection("코딩테스트 시험 대비/후기"),undefined);
   assert.ok(topics.some(topic=>topic.id==="certification"));
+});
+
+test("legacy Naver numbered quotes and standalone subheadings also populate both outlines", () => {
+  const body = [
+    "> 0. 개요\n>\n> 보충 설명", "> 1.구성", "**1.1. 배치 **", "1.1.1 동작",
+    "> 2. 두 번째", "## 2.1 항목", "> **2.1.1. 예제**", "| 3.마무리",
+  ].join("\n\n");
+  const post = {topic:"cs",slug:"legacy",title:"예전 글",sourcePlatform:"naver-blog",publishedAt:"2026-01-01T00:00:00Z",body};
+  const {html} = articlePage([post],post,createMarkdownRenderer([post]));
+  assert.deepEqual([...html.matchAll(/<h([1-6])\b/g)].map(match=>Number(match[1])),[1,2,2,3,4,2,3,4,2]);
+  assert.match(html,/<h2 id="0-개요">0\. 개요<\/h2>\s*<p>보충 설명<\/p>/);
+  assert.match(html,/<h3 id="1-1-배치"><strong>1\.1\. 배치<\/strong><\/h3>/);
+  assert.equal(html.match(/href="#1-1-1-동작"/g)?.length,2);
+  assert.doesNotMatch(html,/<blockquote>|<ol\b/);
+  const regular = createMarkdownRenderer()(body);
+  assert.match(regular.html,/<blockquote>/);
+  assert.doesNotMatch(regular.html,/<h[34]\b/);
+});
+
+test("Naver outline detection leaves multi-item lists, IPs, dates, code and quantities alone", () => {
+  const source = [
+    "> 1. 단계\n> 2. 다음 단계", "- 2.1 목록", "192.168.0.1 주소", "25.02.21 작성", "1.4 -> 1",
+    "2.5 GB", "1.0110 x 2^3", "1.2.3 예시\n이어서", "`1.2.3 코드`", "~~~text\n> 1. 예시\n1.1.1 코드\n~~~",
+  ].join("\n\n");
+  const result = createMarkdownRenderer()(source,{naverImported:true});
+  assert.deepEqual(result.toc,[]);
+  assert.match(result.html,/<blockquote>\s*<ol>/);
+  assert.match(result.html,/<li>2\.1 목록<\/li>/);
+});
+
+test("empty SmartEditor bold spans leave no asterisks or spacers in legacy headings", () => {
+  const source = "## 2. 다음\n\n**2.3. 소개** **\u200b**\n\n**2.4. 상세****\u200b**\n\n~~~\n**2.4. 예시****\u200b**\n~~~";
+  const result = createMarkdownRenderer()(source,{naverImported:true});
+  assert.deepEqual(result.toc.map(h => h.text),["2. 다음","2.3. 소개","2.4. 상세"]);
+  assert.doesNotMatch(result.html,/<h3 [^\n]*?(?:\*{4}|\u200b)/);
+  assert.match(result.html,/\*\*2\.4\. 예시\*\*\*\*\u200b\*\*/);
+});
+
+test("article links replace only redundant leading hashtags and preserve other Markdown", () => {
+  const post = {
+    title:"테스트",slug:"tags",topic:"security",section:"Security",tags:["C++","기록"],
+    publishedAt:"2026-10-01T00:00:00Z",sourcePlatform:"naver-blog",
+    body:"#C++ #기록\n\n\u200b\n\n## 1. 개요\n\n#남겨둘태그 #기록",
+  };
+  const {content}=Article({post});
+  assert.match(content,/href="\/\?tag=C%2B%2B"/);
+  assert.equal(content.split("#C++").length,2);
+  assert.ok(content.includes("#남겨둘태그 #기록"));
+  assert.ok(!content.includes("<p>\u200b</p>"));
+  assert.ok(!content.includes("#section-security"));
+  assert.ok(Article({post:{...post,tags:[]}}).content.includes("#C++ #기록"));
 });

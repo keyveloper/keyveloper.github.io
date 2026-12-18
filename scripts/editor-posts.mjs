@@ -4,7 +4,8 @@ import path from "node:path";
 import matter from "gray-matter";
 import {Article} from "../src/components/Article.mjs";
 import {createMarkdownRenderer} from "../src/markdown.mjs";
-import {newestPostsFirst, postHref, topics, topicTutorials} from "../src/site.mjs";
+import {postMetadata} from "./post-metadata.mjs";
+import {cleanTags, newestPostsFirst, postHref, topics, topicTutorials} from "../src/site.mjs";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const revisionFor = raw => createHash("sha256").update(raw).digest("hex");
@@ -27,6 +28,7 @@ function postFields(post) {
     title:post.title,
     topic:post.topic,
     section:post.section || "",
+    tags:post.tags || [],
     draft:Boolean(post.draft),
     publishedAt:plainDate(post),
     href:postHref(post),
@@ -46,7 +48,14 @@ function readFields(input) {
     throw new EditorError(400, "선택한 하위 카테고리를 확인하세요.");
   }
   if (!input.draft && !input.body.trim()) throw new EditorError(400, "공개할 글에는 본문이 필요합니다.");
-  return {title, body:input.body, topic:input.topic, section, draft:input.draft};
+  const fields = {title, body:input.body, topic:input.topic, section, draft:input.draft};
+  if (input.tags !== undefined) {
+    if (!Array.isArray(input.tags) || input.tags.some(tag => typeof tag !== "string" || /[,\r\n]/.test(tag))) {
+      throw new EditorError(400, "태그는 쉼표로 구분한 한 줄로 입력하세요.");
+    }
+    fields.tags = cleanTags(input.tags);
+  }
+  return fields;
 }
 
 function makeSlug(title) {
@@ -69,7 +78,7 @@ export function createPostEditor(directory, rebuild) {
       const raw = await fs.readFile(file, "utf8");
       const {data, content} = matter(raw);
       if (data.slug !== slug || !data.topic || !data.title) throw new EditorError(404, "글을 찾을 수 없습니다.");
-      return {data, body:content, revision:revisionFor(raw)};
+      return {data:postMetadata(data), body:content, revision:revisionFor(raw)};
     } catch (error) {
       if (error.code === "ENOENT") throw new EditorError(404, "글을 찾을 수 없습니다.");
       throw error;
@@ -137,6 +146,7 @@ export function createPostEditor(directory, rebuild) {
         data.tutorial = topicTutorials[fields.topic];
       }
       Object.assign(data, {title:fields.title, topic:fields.topic, draft:fields.draft, updatedAt:timestamp});
+      if (fields.tags !== undefined) data.tags = fields.tags;
       if (fields.section) data.section = fields.section;
       else delete data.section;
 

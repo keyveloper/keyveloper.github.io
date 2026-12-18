@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import {naverSourceMarkdownLink, topicTutorials} from "../src/site.mjs";
+import {naverQuoteBar, numberedHeadingLevel, stripLeadingNaverTitle} from "../src/naver-headings.mjs";
+import {cleanTags, naverSourceMarkdownLink, topicTutorials} from "../src/site.mjs";
 
 const voidElements=new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);
 const ignoredElements=new Set(["button","canvas","form","iframe","input","noscript","script","select","style","svg","template","textarea"]);
@@ -259,8 +260,17 @@ function listMarkdown(node,context,indent=""){
   return lines.join("\n");
 }
 
+function headingMarkdown(value, fallback=0){
+  const level=numberedHeadingLevel(value,{explicitHeading:fallback>0})||fallback;
+  if(!level)return value;
+  // Consecutive bold spans and empty trailing spans are common in SmartEditor.
+  const clean=value.replace(/[\u200b\ufeff]/g,"").trim();
+  const title=/^(?:\*\*[^*]*\*\*\s*)+$/.test(clean)?clean.replaceAll("**",""):clean;
+  return "#".repeat(level)+" "+title.replace(naverQuoteBar,"").trim();
+}
+
 function blockNode(node,context){
-  if(node.type==="text")return compactText(node.value)?escapeInline(compactText(node.value)):"";
+  if(node.type==="text")return compactText(node.value)?headingMarkdown(escapeInline(compactText(node.value))):"";
   if(ignoredElements.has(node.tag))return "";
   if(isCodeContainer(node))return codeMarkdown(node);
   if(node.tag==="img")return imageMarkdown(node,context);
@@ -270,8 +280,9 @@ function blockNode(node,context){
     const paragraphs=normalizeBlock(blockChildren(node,context)).split("\n\n");
     const first=paragraphs[0];
     const title=first.replace(/^#{1,6}[ \t]+/,"").replace(/\n+/g," ").trim();
-    if(title.replace(/\u200b/g,"").trim()&&!/^(?:[-+*]\s|\d+[.)]\s|[~]{3}|\||!\[)/.test(first)&&!first.startsWith(String.fromCharCode(96).repeat(3))){
-      return ["## "+title,...paragraphs.slice(1)].join("\n\n");
+    const orderedList=/^\d+\.\s/.test(first)&&findFirst(node,child=>child.tag==="ol");
+    if(title.replace(/\u200b/g,"").trim()&&!orderedList&&!/^(?:[-+*]\s|\d+\)\s|[~]{3}|\||!\[)/.test(first)&&!first.startsWith(String.fromCharCode(96).repeat(3))){
+      return [headingMarkdown(title,2),...paragraphs.slice(1)].join("\n\n");
     }
     return paragraphs.join("\n\n").split("\n").map(line=>"> "+line).join("\n");
   }
@@ -279,12 +290,13 @@ function blockNode(node,context){
     const original=Number(node.tag[1]);
     const level=Math.min(6,Math.max(2,original));
     const value=normalizeBlock(inlineChildren(node,context)).replace(/\n+/g," ");
-    return value?`${"#".repeat(level)} ${value}`:"";
+    return value?headingMarkdown(value,level):"";
   }
   if(node.tag==="hr")return "---";
-  if(node.tag==="p"||node.tag==="figcaption")return normalizeBlock(inlineChildren(node,context));
+  if(node.tag==="p")return headingMarkdown(normalizeBlock(inlineChildren(node,context)));
+  if(node.tag==="figcaption")return normalizeBlock(inlineChildren(node,context));
   if(node.tag==="figure")return blockChildren(node,context);
-  if(node.tag==="a"||node.tag==="strong"||node.tag==="b"||node.tag==="em"||node.tag==="i"||node.tag==="code"||node.tag==="span")return normalizeBlock(inlineNode(node,context));
+  if(node.tag==="a"||node.tag==="strong"||node.tag==="b"||node.tag==="em"||node.tag==="i"||node.tag==="code"||node.tag==="span")return headingMarkdown(normalizeBlock(inlineNode(node,context)));
   return blockChildren(node,context);
 }
 
@@ -377,15 +389,6 @@ function normalizeTags(value){
   return [...new Set(values.map(tag=>compactText(tag).replace(/^#/u,"")).filter(Boolean))];
 }
 
-function stripLeadingTitle(body,title){
-  const lines=body.split("\n"),first=lines.findIndex(line=>line.trim());
-  if(first>=0){
-    const match=/^#{2,6}\s+(.+)$/.exec(lines[first]);
-    if(match&&compactText(match[1]).normalize("NFKC")===compactText(title).normalize("NFKC"))lines.splice(first,1);
-  }
-  return normalizeBlock(lines.join("\n"));
-}
-
 function normalizeBodyHeadings(body){
   const lines=body.split("\n");let fence="";
   return lines.map(line=>{
@@ -399,6 +402,30 @@ function normalizeBodyHeadings(body){
   }).join("\n");
 }
 
+function naverTags(html,body){
+  // The mobile page stores tagNames inside a JSON-encoded script string.
+  const encoded=html.match(/\\"tagNames\\":\\"(.*?)\\"/i)?.[1];
+  if(encoded){
+    try{
+      const value=JSON.parse('"'+encoded+'"');
+      if(value.trim())return value.split(",");
+    }catch{}
+  }
+  const first=body.split("\n",1)[0].replace(/\\/g,"").trim();
+  return first.startsWith("#")?first.split(/\s+/).filter(tag=>/^#[^#\s]/.test(tag)):[];
+}
+
+function naverCover(root){
+  const raw=metaContent(root,"og:image");
+  if(!raw)return "";
+  try{
+    const url=new URL(raw);
+    if(url.protocol==="https:" && url.hostname.endsWith(".pstatic.net") &&
+      !url.port && !url.username && !url.password && !url.pathname.startsWith("/static/blog/"))return url.href;
+  }catch{}
+  return "";
+}
+
 export function extractNaverPost(html,options={}){
   const sourceUrl=String(options.sourceUrl||"").trim();
   let parsedSourceUrl;
@@ -408,7 +435,7 @@ export function extractNaverPost(html,options={}){
   const title=compactText(options.title||selectTitle(root));
   if(!title)throw new Error("네이버 글 제목을 찾지 못했습니다. --title을 지정하세요.");
   let body=htmlToMarkdown(html,{baseUrl:sourceUrl,requireArticleRoot:options.requireArticleRoot});
-  body=normalizeBodyHeadings(stripLeadingTitle(body,title));
+  body=normalizeBodyHeadings(normalizeBlock(stripLeadingNaverTitle(body,title)));
   if(!body)throw new Error(`'${title}'의 본문을 찾지 못했습니다.`);
   const topic=String(options.topic||"").trim();
   if(!Object.hasOwn(topicTutorials,topic))throw new Error(`topic은 ${Object.keys(topicTutorials).join(", ")} 중 하나여야 합니다.`);
@@ -422,7 +449,7 @@ export function extractNaverPost(html,options={}){
   if(!description)throw new Error(`'${title}'의 description을 생성하지 못했습니다.`);
   const slug=String(options.slug||createSlug(title,sourceUrl,body)).trim();
   if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new Error(`slug '${slug}'는 소문자 kebab-case여야 합니다.`);
-  const tags=normalizeTags(options.tags),order=options.order===undefined?9000:Number(options.order);
+  const tags=cleanTags(normalizeTags(options.tags??naverTags(html,body))),order=options.order===undefined?9000:Number(options.order);
   if(!Number.isInteger(order)||order<0)throw new Error("order는 0 이상의 정수여야 합니다.");
   const sourceCategoryNo=options.sourceCategoryNo===undefined?undefined:Number(options.sourceCategoryNo);
   if(sourceCategoryNo!==undefined&&(!Number.isInteger(sourceCategoryNo)||sourceCategoryNo<0))throw new Error("sourceCategoryNo는 0 이상의 정수여야 합니다.");
@@ -431,7 +458,7 @@ export function extractNaverPost(html,options={}){
     title,description,slug,topic,tutorial,
     section:topic==="devops"?"":compactText(options.section||"네이버 블로그 이전 글"),
     order,
-    tags:tags.length?tags:["Naver Blog"],
+    tags,coverImage:naverCover(root),
     author:compactText(options.author||"Dev Wiki"),
     publishedAt,updatedAt,
     draft,
@@ -460,6 +487,7 @@ export function serializePost(post){
     ...(post.section ? [`section: ${yamlString(post.section)}`] : []),
     `order: ${post.order}`,
     `tags: ${JSON.stringify(post.tags)}`,
+    ...(post.coverImage?[`coverImage: ${yamlString(post.coverImage)}`]:[]),
     `author: ${yamlString(post.author)}`,
     `publishedAt: ${yamlString(post.publishedAt)}`,
     `updatedAt: ${yamlString(post.updatedAt)}`,

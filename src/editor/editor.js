@@ -9,6 +9,7 @@ const newPost = byId("new-post");
 const form = byId("post-form");
 const fields = byId("fields");
 const title = byId("post-title");
+const tags = byId("post-tags");
 const topic = byId("topic");
 const section = byId("section");
 const markdown = byId("markdown");
@@ -56,7 +57,7 @@ function renderList() {
   const fragment = document.createDocumentFragment();
   for (const post of posts) {
     const name = topics.find(item => item.id === post.topic)?.label || post.topic;
-    if (![post.title, name, post.section].join(" ").toLocaleLowerCase().includes(term)) continue;
+    if (![post.title, name, post.section, ...post.tags].join(" ").toLocaleLowerCase().includes(term)) continue;
     const row = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
@@ -93,6 +94,7 @@ async function refreshList() {
 function fill(post) {
   current = post;
   title.value = post?.title || "";
+  tags.value = (post?.tags || []).join(", ");
   topic.replaceChildren(...topics.map(item => new Option(item.label,item.id)));
   topic.value = post?.topic || "devops";
   renderSections(post?.section);
@@ -124,7 +126,7 @@ async function loadPost(slug) {
 
 function values() {
   return {
-    title:title.value, topic:topic.value, section:section.value, body:markdown.value, draft:draft.checked,
+    title:title.value, tags:tags.value.split(","), topic:topic.value, section:section.value, body:markdown.value, draft:draft.checked,
     slug:current?.slug, revision:current?.revision,
   };
 }

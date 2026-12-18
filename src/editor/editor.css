@@ -46,3 +46,5 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   .post-sidebar { border-right: 0; padding-right: 0; }
   .post-list { max-height: 12rem; }
 }
+
+.tags-label { margin-top: 14px; }

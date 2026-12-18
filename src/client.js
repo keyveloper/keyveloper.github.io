@@ -2,35 +2,47 @@ const field=document.querySelector("[data-site-search]");
 const query=(new URLSearchParams(location.search).get("q")||"").trim().slice(0,200);
 if(field && location.pathname==="/search/")field.value=query;
 
-const layout = document.querySelector(".docs-layout");
-const menu = document.querySelector(".navigation-toggle");
-const compact = window.matchMedia("(max-width: 760px)");
+document.addEventListener("keydown",event=>{
+  if (field && (event.metaKey || event.ctrlKey) && event.key.toLowerCase()==="k") {
+    event.preventDefault();
+    field.focus();
+    field.select();
+  }
+});
 
-function setNavigationOpen(open) {
-  layout.classList.toggle("navigation-collapsed", !open);
-  menu.setAttribute("aria-expanded", String(open));
-  menu.setAttribute("aria-label", open ? "사이드바 접기" : "사이드바 펼치기");
+const tagSearch=document.querySelector("[data-tag-search]");
+if(tagSearch){
+  const links=[...document.querySelectorAll("[data-tag]")];
+  const count=document.querySelector(".tag-index [role=status]");
+  tagSearch.addEventListener("input",()=>{
+    const term=tagSearch.value.trim().replace(/^#/,"").normalize("NFC").toLowerCase();
+    let total=0;
+    for(const link of links){
+      link.hidden=!link.dataset.tag.toLowerCase().includes(term);
+      if(!link.hidden)total++;
+    }
+    count.textContent=total?"태그 "+total+"개":"일치하는 태그가 없습니다.";
+  });
 }
 
-if (layout && menu) {
-  setNavigationOpen(!compact.matches);
-  layout.classList.add("navigation-enabled");
-  menu.hidden = false;
-  menu.addEventListener("click", () => setNavigationOpen(menu.getAttribute("aria-expanded") !== "true"));
-  compact.addEventListener("change", () => setNavigationOpen(!compact.matches));
+const selection=document.querySelector(".tag-selection");
+const tag=new URLSearchParams(location.search).get("tag")?.normalize("NFC").trim();
+if(selection && tag){
+  const key=tag.toLowerCase();
+  let count=0;
+  for(const row of document.querySelectorAll(".post-row")){
+    row.hidden=!JSON.parse(row.dataset.tags).some(value=>value.toLowerCase()===key);
+    if(!row.hidden)count++;
+  }
+  selection.hidden=false;
+  selection.querySelector("span").textContent="#"+tag+" · "+(count?count+"개":"게시글이 없습니다.");
+  document.title="#"+tag+" · "+document.title;
+}
 
-  document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      if (!field) return;
-      event.preventDefault();
-      setNavigationOpen(true);
-      field.focus();
-      field.select();
-    } else if (event.key === "Escape" && compact.matches && menu.getAttribute("aria-expanded") === "true") {
-      setNavigationOpen(false);
-      menu.focus();
-    }
-  });
+for(const img of document.querySelectorAll(".post-thumbnail img")){
+  const hide=()=>{ img.parentElement.hidden=true; };
+  if(img.complete && !img.naturalWidth)hide();
+  else img.addEventListener("error",hide,{once:true});
 }
 
 const codeThemeButtons = [...document.querySelectorAll("[data-code-theme-option]")];
@@ -83,10 +95,10 @@ for (const button of document.querySelectorAll("[data-code-copy]")) {
 }
 
 if (location.hostname === "127.0.0.1") {
-  const header = document.querySelector(".header-content");
+  const header = document.querySelector(".header-inner");
   if (header) {
     const editor = document.createElement("a");
-    editor.className = "github-link";
+    editor.className = "editor-link";
     editor.href = "/editor/";
     editor.textContent = "편집기";
     header.querySelector(".github-link")?.before(editor);

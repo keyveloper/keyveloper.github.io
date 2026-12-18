@@ -6,7 +6,8 @@ import {fileURLToPath} from "node:url";
 import matter from "gray-matter";
 import {createMarkdownRenderer} from "../src/markdown.mjs";
 import {codeThemes,topics,site,postHref,topicHref,escapeHtml as e} from "../src/site.mjs";
-import {home,topicPage,articlePage,searchPage,page} from "../src/templates.mjs";
+import {postMetadata} from "./post-metadata.mjs";
+import {home,topicPage,articlePage,searchPage,tagsPage,page} from "../src/templates.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const output = path.join(root, "dist");
@@ -55,7 +56,7 @@ async function buildSite() {
     if (!topics.some(t=>t.id===data.topic)) throw new Error(`Unknown topic: ${filename}`);
     if (data.section !== undefined && typeof data.section !== "string") throw new Error(`Expected a single section name: ${filename}`);
     if (!/^\d{4}-\d{2}-\d{2}T/.test(String(data.publishedAt))) throw new Error(`Invalid date: ${filename}`);
-    posts.push({...data,publishedAt:String(data.publishedAt),body:content.trim(),sourceHash:hash(source),filename});
+    posts.push({...postMetadata(data),publishedAt:String(data.publishedAt),body:content.trim(),sourceHash:hash(source),filename});
   }
   const slugs=new Set(posts.map(p=>p.slug));
   if (slugs.size!==posts.length) throw new Error("Duplicate document slugs");
@@ -78,19 +79,21 @@ async function buildSite() {
     const stylesheet = require.resolve("highlight.js/styles/" + theme.stylesheet);
     await fs.copyFile(stylesheet,path.join(themeDirectory,theme.id + ".css"));
   }
-  await write("index.html",home(posts));
-  for(const topic of topics) await write(topicHref(topic.id).slice(1)+"index.html",topicPage(posts,topic));
   const search=[];
   for(const post of posts) {
     const article = articlePage(posts, post, renderMarkdown);
     await write(postHref(post).slice(1)+"index.html", article.html);
+    post.excerpt = article.excerpt;
     search.push({title:post.title,topic:topics.find(t=>t.id===post.topic).label,section:post.section,date:post.publishedAt,href:postHref(post),tags:post.tags||[],text:article.text});
   }
+  await write("index.html",home(posts));
+  for(const topic of topics) await write(topicHref(topic.id).slice(1)+"index.html",topicPage(posts,topic));
+  await write("tags/index.html",tagsPage(posts));
   await write("search/index.html",searchPage(posts));
   await write("search-index.json",JSON.stringify(search));
   await write(".nojekyll","");
   await write("404.html",page({title:"문서를 찾을 수 없습니다",posts,content:'<h1 id="page-title">문서를 찾을 수 없습니다.</h1><p class="search-status"><a href="/">전체 문서로 이동</a></p>'}));
-  await write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+["/",...topics.map(t=>topicHref(t.id)),...posts.map(postHref)].map(href=>`<url><loc>${site.url}${e(href)}</loc></url>`).join("")+"</urlset>");
+  await write("sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+["/","/tags/",...topics.map(t=>topicHref(t.id)),...posts.map(postHref)].map(href=>`<url><loc>${site.url}${e(href)}</loc></url>`).join("")+"</urlset>");
   await write("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
   const pages = new Set(generated.filter(relative => relative.endsWith(".html")));
   for (const relative of previousPages) {

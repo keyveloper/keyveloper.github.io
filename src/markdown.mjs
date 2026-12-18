@@ -1,4 +1,5 @@
 import MarkdownIt from "markdown-it";
+import {naverQuoteBar, numberedHeadingLevel} from "./naver-headings.mjs";
 import hljs from "highlight.js";
 import {codeThemes, postHref, site} from "./site.mjs";
 
@@ -40,23 +41,41 @@ function repairSpacedStrong(token) {
   return parts;
 }
 
+function setNaverHeading(opening, inline, closing, level) {
+  opening.type = "heading_open";
+  closing.type = "heading_close";
+  opening.tag = closing.tag = "h" + level;
+  opening.markup = closing.markup = "#".repeat(level);
+  opening.hidden = closing.hidden = false;
+  const first = inline.children.find(child => child.type === "text" && child.content);
+  if (first) first.content = first.content.replace(naverQuoteBar, "");
+}
+
 function promoteNaverQuote(tokens,index,removed) {
   let start = index + 1;
   while (tokens[start]?.type === "blockquote_open") start++;
-  const opening = tokens[start];
-  const inline = tokens[start + 1];
-  const closing = tokens[start + 2];
+  // Markdown parses "> 0. 개요" as a one-item ordered list. Only unwrap
+  // that exact shape, keeping genuine lists with siblings or sublists intact.
+  const list = tokens[start];
+  const numbered = list?.type === "ordered_list_open" && list.markup === "." &&
+    tokens[start + 5]?.type === "list_item_close" && tokens[start + 6]?.type === "ordered_list_close";
+  const title = numbered ? start + 2 : start;
+  const opening = tokens[title];
+  const inline = tokens[title + 1];
+  const closing = tokens[title + 2];
   if (opening?.type !== "paragraph_open" && opening?.type !== "heading_open") return;
   if (inline?.type !== "inline" || !inline.children?.some(child =>
     ["text", "code_inline"].includes(child.type) && child.content.replace(/\u200b/g,"").trim())) return;
   const level = tokens[index].level;
   const end = tokens.findIndex((token,position) => position > index && token.type === "blockquote_close" && token.level === level);
   if (end < 0) return;
-  opening.type = "heading_open";
-  closing.type = "heading_close";
-  opening.tag = closing.tag = "h2";
-  opening.markup = closing.markup = "##";
-  opening.hidden = closing.hidden = false;
+  if (numbered && !removed.has(start)) {
+    const prefix = new inline.constructor("text", "", 0);
+    prefix.content = tokens[start + 1].info + ". ";
+    inline.children.unshift(prefix);
+    removed.add(start).add(start + 1).add(start + 5).add(start + 6);
+  }
+  setNaverHeading(opening, inline, closing, numbered ? 2 : numberedHeadingLevel(inline.content,{explicitHeading:true}) || 2);
   removed.add(index).add(end);
 }
 
@@ -66,8 +85,25 @@ function repairNaverMarkup(tokens) {
   for (const [index, token] of tokens.entries()) {
     if (token.type === "inline" && !/\\\*|&(?:ast|#0*42|#x0*2a);/i.test(token.content)) {
       token.children = token.children.flatMap(repairSpacedStrong);
+      if (tokens[index - 1]?.type === "heading_open") {
+        // Older exports contain an empty bold span next to the heading.
+        for (const part of token.children) {
+          if (part.type === "text") part.content = part.content.replace(/(?:\*{4})?[\u200b\ufeff]+/g,"");
+        }
+        const last = token.children.at(-1);
+        if (last?.type === "text") last.content = last.content.trimEnd();
+      }
     }
     if (token.type === "blockquote_open") promoteNaverQuote(tokens,index,removed);
+    if (token.level === 0 && (token.type === "paragraph_open" || token.type === "heading_open")) {
+      const inline = tokens[index + 1];
+      if (token.type === "paragraph_open" && /^(?:\*\*)?[\s\u200b\ufeff]+(?:\*\*)?$/.test(inline.content)) {
+        removed.add(index).add(index + 1).add(index + 2);
+        continue;
+      }
+      const level = numberedHeadingLevel(inline.content,{explicitHeading:token.type === "heading_open"}) || (token.tag === "h1" ? 2 : 0);
+      if (level) setNaverHeading(token, inline, tokens[index + 2], level);
+    }
     if (token.type === "bullet_list_open") bulletLevels.add(token.level);
     if (token.type === "bullet_list_close") bulletLevels.delete(token.level);
     const child = tokens[index + 1];
@@ -151,18 +187,25 @@ export function createMarkdownRenderer(posts = []) {
     const ids = new Set(["page-title"]);
     for (let index = 0; index < tokens.length; index++) {
       if (tokens[index].type !== "heading_open") continue;
-      const text = inlineText(tokens[index + 1]);
+      const text = inlineText(tokens[index + 1]).trim();
       const base = text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "heading";
       let id = base, suffix = 2;
       while (ids.has(id)) id = base + "-" + suffix++;
       ids.add(id);
       tokens[index].attrSet("id", id);
-      if (["h2", "h3"].includes(tokens[index].tag)) toc.push({id, text});
+      const level = Number(tokens[index].tag.slice(1));
+      if (level === 2 || level === 3 || (naverImported && level === 4)) {
+        toc.push(naverImported && level > 2 ? {id, text, level} : {id, text});
+      }
     }
     const text = tokens.map(token =>
       token.type === "inline" ? inlineText(token) :
       isCodeBlock(token) ? token.content : ""
     ).filter(Boolean).join(" ").replace(/\s+/g, " ");
-    return {html: markdown.renderer.render(tokens, markdown.options, env), toc, text, hasCodeBlocks:tokens.some(isCodeBlock)};
+    const excerpt = tokens.filter((token,index)=>token.type==="inline" && tokens[index-1]?.type==="paragraph_open")
+      .map(token=>inlineText(token).replace(/[\u200b\ufeff]/g,"").trim())
+      .filter(value=>value && !value.startsWith("#") && !/^\\+$/.test(value))
+      .join(" ").replace(/\s+/g," ").slice(0,260);
+    return {html: markdown.renderer.render(tokens, markdown.options, env), toc, text, excerpt, hasCodeBlocks:tokens.some(isCodeBlock)};
   };
 }

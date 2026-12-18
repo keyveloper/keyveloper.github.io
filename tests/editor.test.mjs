@@ -51,7 +51,7 @@ test("owner sign-in is required to create, edit and move Markdown posts", async 
   assert.equal(response.status,200);
   const initial = await response.json();
   assert.equal(initial.body,originalBody);
-  const moved = {...initial, topic:"devops", section:"", body:"변경된 **본문**\n"};
+  const moved = {...initial, topic:"devops", section:"", tags:["#Cloud","cloud"," 한글 "], body:"변경된 **본문**\n"};
   assert.equal((await post("posts/original",moved,{Authorization,Origin:"https://example.com"})).status,403);
   const preview = await post("preview",moved,{Authorization});
   assert.equal(preview.status,200);
@@ -63,6 +63,9 @@ test("owner sign-in is required to create, edit and move Markdown posts", async 
   assert.equal(result.content,moved.body);
   assert.equal(result.data.permalink,"/docs/cloud/original/");
   assert.equal(result.data.topic,"devops");
+  assert.deepEqual(result.data.tags,["Cloud","한글"]);
+  const saved = await api("posts/original",{headers:{Authorization}});
+  assert.deepEqual((await saved.json()).tags,result.data.tags);
   assert.equal(result.data.section,undefined);
   assert.equal(result.data.sourceUrl,original.sourceUrl);
   assert.deepEqual(result.data.sourceCategoryPath,original.sourceCategoryPath);

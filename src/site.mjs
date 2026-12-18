@@ -65,3 +65,19 @@ export function sectionsFor(posts, topic) {
   }
   return [...groups].sort(([a], [b]) => a.localeCompare(b, "ko"));
 }
+
+// Tags are case-insensitive, but retain the spelling from the first post.
+export function cleanTags(values = []) {
+  const tags = new Map();
+  for (const value of values) {
+    const tag = String(value).normalize("NFC").trim().replace(/^#+/,"").trim();
+    const key = tag.toLowerCase();
+    if (tag && key !== "naver blog" && !tags.has(key)) tags.set(key,tag);
+  }
+  return [...tags.values()];
+}
+
+export const tagHref = (tag, path = "/") => path + "?tag=" + encodeURIComponent(tag);
+export const tagLinks = (tags, path = "/") => cleanTags(tags).map(tag =>
+  '<a class="post-tag" href="' + escapeHtml(tagHref(tag,path)) + '">#' + escapeHtml(tag) + '</a>'
+).join("");

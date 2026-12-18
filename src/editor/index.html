@@ -26,7 +26,7 @@
       <aside class="post-sidebar" aria-label="편집할 글">
         <button type="button" id="new-post" class="button primary">새 글</button>
         <label for="post-search">글 찾기</label>
-        <input type="search" id="post-search" placeholder="제목 또는 카테고리">
+        <input type="search" id="post-search" placeholder="제목, 카테고리 또는 태그">
         <ol id="post-list" class="post-list"></ol>
       </aside>
       <form id="post-form" class="post-form">
@@ -43,6 +43,8 @@
               <select id="section"></select>
             </div>
           </div>
+          <label for="post-tags" class="tags-label">태그</label>
+          <input type="text" id="post-tags" placeholder="쉼표로 구분해 입력하세요" autocomplete="off">
           <div class="writing-area">
             <div class="writing-pane">
               <label for="markdown">Markdown 본문</label>

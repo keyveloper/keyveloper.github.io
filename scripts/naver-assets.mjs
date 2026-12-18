@@ -82,11 +82,22 @@ export async function localizeNaverAssets({
     const source=await fs.readFile(filePath,"utf8"),parsed=matter(source);
     const sourceId=String(parsed.data.sourceId||"").trim(),sourceUrl=String(parsed.data.sourceUrl||"").trim();
     const images=findImages(source);
+    const cover=parsed.data.coverImage;
+    let coverIndex=-1;
+    if(cover&&isNaverAssetUrl(cover)){
+      // blogthumb and mblogthumb use different hosts and sizes for the same file.
+      const key=new URL(cover).pathname;
+      coverIndex=images.findIndex(image=>new URL(image.originalUrl).pathname===key);
+      if(coverIndex===-1){
+        coverIndex=images.length;
+        images.push({index:coverIndex,originalUrl:cover,coverOnly:true,alt:"",title:""});
+      }
+    }
     if(!images.length)continue;
     if(!/^\d+$/.test(sourceId)||!/^https:\/\/(?:m\.)?blog\.naver\.com\//i.test(sourceUrl)){
       throw new Error("이미지가 있는 이전 문서에 sourceId/sourceUrl이 없습니다: "+filePath);
     }
-    const document={filePath,source,images,results:new Array(images.length)};
+    const document={filePath,source,images,cover,coverIndex,results:new Array(images.length)};
     documents.push(document);
     for(const image of images)tasks.push({
       ...image,document,sourceId,sourceUrl,sequence:image.index+1,publicDirectory:publicRoot,
@@ -108,11 +119,16 @@ export async function localizeNaverAssets({
     let rewritten=document.source;
     for(let index=document.images.length-1;index>=0;index--){
       const image=document.images[index],result=document.results[index];
+      if(image.coverOnly)continue;
       const title=image.title?' "'+image.title.replace(/"/g,'\\"')+'"':"";
       const replacement=result.localPath
         ?"!["+image.alt+"]("+result.localPath+title+")"
         :image.raw;
       rewritten=rewritten.slice(0,image.start)+replacement+rewritten.slice(image.end);
+    }
+    const localCover=document.results[document.coverIndex]?.localPath;
+    if(localCover){
+      rewritten=rewritten.replace("coverImage: "+JSON.stringify(document.cover),"coverImage: "+JSON.stringify(localCover));
     }
     await fs.writeFile(document.filePath,rewritten,"utf8");
   }
